@@ -1,16 +1,17 @@
-<style type="text/css">
-
-@set WIDTH 100%
-
 body {
     font-family: Helvetica, arial, sans-serif;
-    <!-- font-size: 16px; -->
+    /* font-size: 16px; */
     font-size: clamp(1rem, 2vw + 0.5rem, 2rem);
     line-height: 1.6;
-    margin 0 auto;
-    max-width: 100%
+    margin: 0 auto;
+    max-width: 100%;
+    /* Next line prevents padding from making total layout width greater
+    than 100% */
+    box-sizing: border-box;
     padding-top: 10px;
     padding-bottom: 10px;
+    padding-left: 10px;
+    padding-right: 10px;
     background-color: white;
     -webkit-text-size-adjust: 100%;
     /* padding: 30px; */ }
@@ -459,4 +460,3 @@ pre[class*="language-"] {
 .token.entity {
     cursor: help;
 }
-</style>

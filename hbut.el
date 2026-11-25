@@ -3,7 +3,7 @@
 ;; Author:       Bob Weiner
 ;;
 ;; Orig-Date:    18-Sep-91 at 02:57:09
-;; Last-Mod:     11-Nov-26 at 10:41:55 by Bob Weiner
+;; Last-Mod:     27-Nov-26 at 23:09:11 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -1068,7 +1068,7 @@ Default is the symbol hbut:current."
   (interactive (list (hbut:get (hargs:read-match "Activate labeled Hyperbole button: "
 						 (nconc (ebut:alist) (ibut:alist))
 						 nil t nil 'hbut))))
-  (if (and (symbolp hbut)
+  (if (and hbut (symbolp hbut)
 	   (not (eq hbut 'hbut:current)))
       (hattr:copy hbut 'hbut:current)
     (setq hbut 'hbut:current))

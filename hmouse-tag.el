@@ -3,7 +3,7 @@
 ;; Author:       Bob Weiner
 ;;
 ;; Orig-Date:    24-Aug-91
-;; Last-Mod:     26-Oct-26 at 16:23:00 by Bob Weiner
+;; Last-Mod:     28-Nov-26 at 01:26:55 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -1348,13 +1348,32 @@ variable or face."
 	 ;; Identifier searches should almost always be case-sensitive today
 	 (tags-case-fold-search nil)
 	 (func (smart-tags-noselect-function))
-	 (tags-file-name (or (bound-and-true-p tags-file-name)
-			     (car tags-table-list)))
-	 (tags-add-tables nil))
+	 (tags-file-name (if (bound-and-true-p tags-file-name)
+                             (progn
+                               (add-to-list 'tags-table-list
+                                            tags-file-name)
+                               tags-file-name)
+			   (car tags-table-list)))
+	 (tags-add-tables nil)
+	 ;; Flag whether or not at least one tags table file exists
+	 (tags-table-exists-flag
+	  (when (delq nil (mapcar (lambda (table-path)
+				    (when (stringp table-path)
+				      (file-exists-p
+                                       (if (file-directory-p table-path)
+					   (expand-file-name "TAGS" table-path)
+					 table-path))))
+				  tags-table-list))
+	    t)))
+    ;; Ensure xref backends never prompt for a tags table path and return t
+    ;; if a tag is found
     (or (ignore-errors
-	  (with-no-warnings (and (hsys-xref-definition tag) t)))
+	  (with-no-warnings (and (or (not (eq (xref-find-backend) 'etags))
+				     tags-table-exists-flag)
+				 (hsys-xref-definition tag)
+				 t)))
 	(ignore-errors
-	  (and func tags-table-list (funcall func tag) t)))))
+	  (and func tags-table-exists-flag (funcall func tag) t)))))
 
 (defun smart-java-cross-reference ()
   "If within a Java @see comment, edit the def and return non-nil, else nil.

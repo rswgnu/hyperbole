@@ -3,7 +3,7 @@
 ;; Author:       Bob Weiner
 ;;
 ;; Orig-Date:    18-Sep-91 at 02:57:09
-;; Last-Mod:     10-Sep-26 at 12:43:08 by Bob Weiner
+;; Last-Mod:     27-Nov-26 at 22:53:00 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -495,12 +495,13 @@ actype or Emacs Lisp function."
 ACTYPE may be a Hyperbole actype or Emacs Lisp function.
 If no action body and actype is a bound function symbol, return that."
   (let (actname)
-    (if (stringp actype)
-	(setq actname actype
-	      actype (intern actype))
-      (setq actname (symbol-name actype)))
+    (cond ((stringp actype)
+	   (setq actname actype
+	         actype (intern actype)))
+          ((symbolp actype)
+           (setq actname (symbol-name actype))))
     (cond ((htype:body (or (symtable:actype-p actname) actype)))
-	  ((fboundp actype) actype))))
+	  ((functionp actype) actype))))
 
 (defmacro defact (type params doc &rest default-action)
   "Create Hyperbole action TYPE (unquoted symbol) with PARAMS, described by DOC.

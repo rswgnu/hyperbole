@@ -3,7 +3,7 @@
 ;; Author:       Bob Weiner
 ;;
 ;; Orig-Date:    04-Feb-90
-;; Last-Mod:      8-Oct-26 at 13:00:37 by Bob Weiner
+;; Last-Mod:     28-Nov-26 at 00:46:20 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -375,7 +375,7 @@ a valid function."
     (setq action-key-cancelled nil
 	  assist-key-depressed-flag nil))
   (or (hkey-execute nil)
-      (when (fboundp action-key-default-function)
+      (when (functionp action-key-default-function)
 	(funcall action-key-default-function)
 	t)))
 
@@ -399,7 +399,7 @@ bound to a valid function."
     (setq assist-key-cancelled nil
 	  action-key-depressed-flag nil))
   (or (hkey-execute t)
-      (when (fboundp assist-key-default-function)
+      (when (functionp assist-key-default-function)
 	(funcall assist-key-default-function)
 	t)))
 
@@ -1272,11 +1272,13 @@ documentation is found."
 							  custom-help-func)
                                                      (or but-def-symbol
 					                 (htype:def-symbol actype)))))
-			    (princ (format "\n%s ASSIST KEY SPECIFICS:\n%s\n"
-					   type-help-func
-					   (replace-regexp-in-string
-					    "^" "  " (documentation type-help-func)
-					    nil t)))))
+                            (when (and type-help-func (functionp type-help-func))
+
+			      (princ (format "\n%s ASSIST KEY SPECIFICS:\n%s\n"
+					     type-help-func
+					     (replace-regexp-in-string
+					      "^" "  " (documentation type-help-func)
+					      nil t))))))
 
 			(terpri)))
 
@@ -1423,8 +1425,9 @@ If ASSISTING prefix arg is non-nil, show help for assist key."
 
 	;; Display possibly custom actype :help documentation for
 	;; an Action button
-	(when (or (not assisting)
-		  (eq (htype:def-symbol categ) 'action))
+	(when (and actype
+                   (or (not assisting)
+		       (eq (htype:def-symbol categ) 'action)))
 	  (let* ((actype-name (or (htype:names 'actypes actype)
 				  (symbol-name actype)))
 		 (custom-help-func (when (stringp actype-name)
@@ -1451,11 +1454,12 @@ If ASSISTING prefix arg is non-nil, show help for assist key."
 					  custom-help-func)
 				     (or but-def-symbol
 					 (htype:def-symbol actype)))))
-	    (princ (format "\n%s ASSIST KEY SPECIFICS:\n%s\n"
-			   type-help-func
-			   (replace-regexp-in-string
-			    "^" "  " (documentation type-help-func)
-			    nil t)))))))))
+            (when (and type-help-func (functionp type-help-func))
+	      (princ (format "\n%s ASSIST KEY SPECIFICS:\n%s\n"
+			     type-help-func
+			     (replace-regexp-in-string
+			      "^" "  " (documentation type-help-func)
+			      nil t))))))))))
 
 (defun hkey-assist-help ()
   "Display doc associated with Assist Key command in current context.
@@ -1928,7 +1932,7 @@ return current point as a marker."
   "Set point to cursor position using SET-POINT-ARG-LIST and return t.
 If `hmouse-set-point-command' is not bound to a function, this does nothing
 and returns nil."
-  (when (fboundp hmouse-set-point-command)
+  (when (functionp hmouse-set-point-command)
     (or (if set-point-arg-list
 	    (funcall hmouse-set-point-command set-point-arg-list)
 	  (funcall hmouse-set-point-command))
@@ -1947,7 +1951,7 @@ windowful."))
 
 (defun hmouse-release (assisting)
   "Set most Smart Key release values.  Use Assist Key with ASSISTING non-nil."
-  (when (fboundp hmouse-set-point-command)
+  (when (functionp hmouse-set-point-command)
     (if assisting
 	(setq assist-key-release-position (hkey-absolute-pixel-position)
 	      assist-key-depressed-flag nil
@@ -1975,7 +1979,7 @@ SET-POINT-ARG-LIST is passed to the call of the command bound to
 `hmouse-set-point-command'.  Return nil if
 `hmouse-set-point-command' variable is not bound to a valid
 function."
-  (when (fboundp hmouse-set-point-command)
+  (when (functionp hmouse-set-point-command)
     (setq action-mouse-key-prefix-arg current-prefix-arg)
     (let ((release-args (hmouse-set-point set-point-arg-list)))
       (if assisting

@@ -3,7 +3,7 @@
 ;; Author:       Bob Weiner
 ;;
 ;; Orig-Date:    04-Feb-89
-;; Last-Mod:     13-Oct-26 at 09:53:03 by Bob Weiner
+;; Last-Mod:     28-Nov-26 at 12:14:32 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -2015,9 +2015,9 @@ handled by the separate implicit button type, `org-link-outside-org-mode'."
 		    t)
 		   ((hsys-org-heading-at-p)
 		    (if assist-flag
-                        (when (fboundp smart-org-assist-key-heading-function)
+                        (when (functionp smart-org-assist-key-heading-function)
                           (funcall smart-org-assist-key-heading-function))
-                      (when (fboundp smart-org-action-key-heading-function)
+                      (when (functionp smart-org-action-key-heading-function)
                         (funcall smart-org-action-key-heading-function)))
 		    t)
 		   ((equal (hsys-org-get-value :language) "python")
@@ -2043,9 +2043,14 @@ handled by the separate implicit button type, `org-link-outside-org-mode'."
 		                 (buffer-substring-no-properties
 		                  (car start-end) (cdr start-end)))))
 		    t)
- 		   ((hbut:at-p)
+ 		   ((or (hbut:at-p)
+                        (and (apply #'derived-mode-p '(org-mode))
+			     (eq (char-syntax (following-char)) ?\")))
 		    ;; Fall through until Hyperbole button context and
-		    ;; activate normally.
+		    ;; activate normally.  This includes point on both
+                    ;; opening and closing quote delimiters when in
+                    ;; Org mode with `hsys-org-enable-smart-keys' set
+                    ;; to :buttons.
 		    nil)
 		   ((and (apply #'derived-mode-p '(org-mode))
 			 (equal (hsys-org-get-value :language) "python"))

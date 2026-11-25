@@ -3,7 +3,7 @@
 ;; Author:       Mats Lidell <matsl@gnu.org>
 ;;
 ;; Orig-Date:     8-Jan-22 at 23:40:00
-;; Last-Mod:     28-Aug-23 at 00:15:21 by Bob Weiner
+;; Last-Mod:     28-Nov-26 at 11:18:10 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -25,12 +25,19 @@
 ;; function is that in the event of a failure, it makes the keybinding
 ;; that failed show up in ERT's output. -- Copied from edebug-tests.el
 
-(defun hyperbole-key-bindings (set)
+(defun hyperbole-tests--key-bindings (set)
   "If SET is t, verify keys are bound and if nil, verify they are unbound."
   (let ((hyperbole-mode-map (make-sparse-keymap))
         (hkey-init set))
     (cl-letf (((symbol-function 'where-is-internal) (lambda (_func &optional _map) nil))
-              ((symbol-function 'hyperb:window-system) (lambda () t)))
+              ((symbol-function 'hyperb:window-system) (lambda () t))
+              ;; Nullify any global-binding of "M-o" to ensure that
+              ;; Hyperbole initializes that key during this test
+              ((symbol-function 'key-binding)
+               (let ((key-binding-function (symbol-function 'key-binding)))
+                 (lambda (key &optional accept-default no-remap position)
+                   (unless (equal key "\M-o")
+                     (funcall key-binding-function key accept-default no-remap position))))))
       (hkey-initialize)
       (cl-macrolet ((verify-keybinding (verify key binding)
                       `(if ,verify
@@ -50,11 +57,11 @@
 
 (ert-deftest hyperbole-keymap-tests ()
   "Verify all key bindings are set."
-  (hyperbole-key-bindings t))
+  (hyperbole-tests--key-bindings t))
 
 (ert-deftest hyperbole-hkey-init-controls-tests ()
   "Verify all key bindings are set."
-  (hyperbole-key-bindings nil))
+  (hyperbole-tests--key-bindings nil))
 
 (ert-deftest hyperbole-global-key-binding-tests ()
   "Verify the global keys are bound."

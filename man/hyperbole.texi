@@ -7,7 +7,7 @@
 @c Author:       Bob Weiner
 @c
 @c Orig-Date:     6-Nov-91 at 11:18:03
-@c Last-Mod:     20-Nov-26 at 10:27:03 by Bob Weiner
+@c Last-Mod:     25-Nov-26 at 23:49:16 by Bob Weiner
 
 @c %**start of header (This is for running Texinfo on a region.)
 @setfilename hyperbole.info
@@ -30,7 +30,7 @@
 @set txicodequoteundirected
 @set txicodequotebacktick
 
-@set UPDATED November 20, 2026
+@set UPDATED November 25, 2026
 @set UPDATED-MONTH November 2026
 @set EDITION 9.3.2
 @set VERSION 9.3.2
@@ -171,7 +171,7 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</P>
 
 <PRE>
 Edition @value{EDITION}
-Printed November 20, 2026.
+Printed November 25, 2026.
 
   Published by the Free Software Foundation, Inc.
   Author:    Bob Weiner
@@ -213,7 +213,7 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 
 @example
 Edition @value{EDITION}
-November 20, 2026 @c AUTO-REPLACE-ON-SAVE
+November 25, 2026 @c AUTO-REPLACE-ON-SAVE
 
 
   Published by the Free Software Foundation, Inc.
@@ -2244,12 +2244,12 @@ activate it whenever the need arises.
 Global buttons are managed with the Hyperbole Gbut/ menu accessed with
 @bkbd{C-h h g}.  The Create item, @bkbd{C-h h g c}, prompts for a
 global button name, an action type, and the action's associated
-arguments, such as a file to which to link.  It then creates the button.
-To activate the button, use the Act menu item, @bkbd{C-h h g a}.  Type
-the button's name, press @bkbd{@key{RET}}, and then Hyperbole prompts
-you for its action type and associated arguments.  @bkbd{C-h h g e} to
-edit an existing global button.  To remove a button, use the Delete menu
-item, @bkbd{C-h h g d}; @pxref{Deletion}.
+arguments, such as a file to which to link.  It then creates the
+button.  To activate the button, use the Act menu item, @bkbd{C-h h g
+a}; this prompts with completion for the button's name, and then runs
+its action.  Use @bkbd{C-h h g e} to edit an existing global button.
+To remove a button, use the Delete menu item, @bkbd{C-h h g d};
+@pxref{Deletion}.
 
 @cindex global link creation
 @cindex creating global links
@@ -5277,17 +5277,17 @@ Prompt for and insert a link at point to a HyWiki page.
 @item ModeSet/
 Select from three states for the global minor mode, @code{hywiki-mode}.
 @table @kbd
-@item All-Editable-Buffers
-This is the default setting.  Highlight HyWikiWord references within
-HyWiki page buffers only.  The @code{hywiki-mode} variable is set to
-@samp{:pages}.  Programatically, use: @code{(hywiki-mode :pages)}.
-
 @vindex hypb:exclude-major-modes
-@item HyWiki-Pages-Only
+@item All-Editable-Buffers
 Highlight HyWikiWord references within all editable buffers except
 those with major modes in @code{hypb:exclude-major-modes}.  The
 @code{hywiki-mode} variable is set to @samp{:all}.  Programatically,
 use: @code{(hywiki-mode :all)}.
+
+@item HyWiki-Pages-Only
+This is the default setting.  Highlight HyWikiWord references within
+HyWiki page buffers only.  The @code{hywiki-mode} variable is set to
+@samp{:pages}.  Programatically, use: @code{(hywiki-mode :pages)}.
 
 @item Nowhere
 Disable highlighting HyWikiWord references everywhere.  The
@@ -5496,9 +5496,9 @@ following commands from using the often large grid size argument.
 @c following commands from using the often large grid size argument.
 
 
-@findex hycontrol-window-grid-repeatedly
+@findex hycontrol-windows-grid-repeatedly
 If you ever need to experiment with different sized window grids, use
-@bkbd{M-x hycontrol-window-grid-repeatedly @key{RET}}.  It will
+@bkbd{M-x hycontrol-windows-grid-repeatedly @key{RET}}.  It will
 repeatedly prompt you for a grid size and then display it.  When you
 are done, simply press @bkbd{@key{RET}} to exit.
 
@@ -6165,8 +6165,9 @@ current cell, that is, the next cell at the same level as the current
 cell.  If you enter a positive number as a prefix argument, that number
 of cells will be inserted, all at the same level.  @bkbd{C-u C-j} is
 handled specially.  It adds a single cell as a child of the current cell.
-@bkbd{C-c ; a} does the same thing.  @bkbd{C-c ; p} adds the cell as
-the successor of the current cell's parent.
+@bkbd{C-c ; a} does the same thing.  @bkbd{C-c ; p} adds a preceding
+sibling to the cell at point.  @bkbd{C-u C-c ; p} adds a new cell as
+the first child of the current cell's parent.
 
 @kindex koutliner, C-c C-k
 @kindex koutliner, C-c ; k
@@ -6320,9 +6321,9 @@ cells.
 There are many key bindings for demoting and promoting trees.  The
 easiest to type that works regardless of the setting of
 @code{kotl-mode:tab-flag} is @bkbd{C-c C-.} for demoting the current
-tree and @bkbd{C-c C-,} for promoting it.  Org-compatible keys
-@bkbd{C-c C->} or @bkbd{M-<left>} and @bkbd{C-c C-<} or
-@bkbd{M-<right>} also work.
+tree and @bkbd{C-c C-,} for promoting it.  Org-compatible keys also
+work: @bkbd{C-c C->} or @bkbd{M-<right>} for demoting and @bkbd{C-c
+C-<} or @bkbd{M-<left>} for promoting trees.
 
 @kindex koutliner, @key{TAB}
 @kindex koutliner, Shift-@key{TAB}
@@ -7455,7 +7456,7 @@ FileFind        hyrolo-find-file        Edit a @code{hyrolo-file-list} file
 Info            id-info                 Display a hyrolo manual entry
 Kill            hyrolo-kill             Delete a hyrolo entry
 Link            hyrolo-insert-link      Insert a link to a HyRolo entry
-Mail            hyrolo-mail             Mail to an address at point
+Mail            hyrolo-mail-to          Mail to an address at point
 Order           hyrolo-sort             Sort all hyrolo levels
 RegexFind       hyrolo-grep             Find all entries containing
                                           a regular expression
@@ -8533,7 +8534,7 @@ documentation string is required.  The last required form is the
 @cindex ibtype ibut:label-set
 The call to @code{ibut:label-set} may contain just the button's label
 argument or the label plus its start and end positions in the buffer,
-if you wnat the button to flash when pressed.
+if you want the button to flash when pressed.
 
 @cindex ibtype hact
 The @code{hact} call, run whenever a button of the type is activated,
@@ -10366,12 +10367,6 @@ REFERENCE should be a cell-ref or a string containing "filename, cell-ref".
 See the documentation for @code{(kcell:ref-to-id)} for valid cell-ref
 formats.
 
-@findex kotl-mode:add-below-parent
-@item kotl-mode:add-below-parent  @bkbd{C-c ; p}
-Add a new cell to current kview after current cell's parent.
-If parent is the hidden root cell 0, then add as the first cell of the
-outline.  Otherwise, add it as the next sibling of the parent cell.
-
 @findex kotl-mode:add-cell
 @item kotl-mode:add-cell  @bkbd{C-j}
 Add a cell following current cell at optional RELATIVE-LEVEL with CONTENTS string.
@@ -10386,9 +10381,17 @@ Return last newly added cell.
 @item kotl-mode:add-child  @bkbd{C-c ; a}
 Add a new cell to current kview as first child of current cell.
 
-@findex kotl-mode:add-prior-cell
+@findex kotl-mode:add-prior-cell @bkbd{C-c ; p}
 @item kotl-mode:add-prior-cell
-Add a new cell to current kview as a prior sibling of the current cell.
+Add prior sibling cells to the current cell.
+
+Optional prefix arg number of CELLS-TO-ADD defaults to 1.  Given a
+single universal arg, @bkbd{C-u}, for CELLS-TO-ADD, add a single cell
+as the first child of the current cell’s parent.  Always return the
+last cell added.
+
+Add new cells with optional CONTENTS string, attributes in PLIST, a
+property list, and NO-FILL flag to prevent any filling of CONTENTS.
 
 @findex kotl-mode:append-cell
 @item kotl-mode:append-cell  @bkbd{C-c +}

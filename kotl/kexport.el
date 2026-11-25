@@ -3,7 +3,7 @@
 ;; Author:       Bob Weiner
 ;;
 ;; Orig-Date:    26-Feb-98
-;; Last-Mod:     17-Oct-26 at 17:18:08 by Bob Weiner
+;; Last-Mod:     28-Nov-26 at 16:41:29 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -17,8 +17,8 @@
 ;;
 ;; Within JavaScript-enabled web browsers, koutline parent cells exported to
 ;; HTML may be expanded and collapsed interactively.  This feature utilizes
-;; a small 20-line JavaScript snippet that is included in each exported
-;; koutline.
+;; a small, approximately 32-line JavaScript snippet that is included in
+;; each exported koutline.
 
 ;;; Code:
 ;;; ************************************************************************
@@ -87,16 +87,16 @@ If nil, use no keywords."
    (cons hypb:mail-address-regexp "<a href=\"mailto:\\1\"><i>\\1</i></a>\\2")
    ;;
    ;; make klinks into hyperlinks
-   (cons (concat "&lt;\\s-*@\\s-*" kexport:kcell-reference-regexp
+   (cons (concat "&lt;\\s-*[#@]\\s-*" kexport:kcell-reference-regexp
 		 "[^&>]*&gt;")
 	 "<a href=\"#k\\1\">\\&</a>")
-   (cons (format "&lt;\\s-*@\\s-*\\(%s\\)[^=&>]*&gt;"
+   (cons (format "&lt;\\s-*[#@]\\s-*\\(%s\\)[^=&>]*&gt;"
 		 kexport:kcell-partial-reference-regexp)
 	 "<a href=\"#k\\1\">\\&</a>")
-   (cons (format "&lt;\\s-*\\([^ \t\n\r,<>]+\\)\\s-*,\\s-*%s[^=&>]*&gt;"
+   (cons (format "&lt;\\s-*\\([^ \t\n\r,<>]+\\)\\s-*[,#]\\s-*%s[^=&>]*&gt;"
 		 kexport:kcell-reference-regexp)
 	 'kexport:html-file-klink)
-   (cons (format "&lt;\\s-*\\([^ \t\n\r,<>]+\\)\\s-*,\\s-*%s[^=&>]*&gt;"
+   (cons (format "&lt;\\s-*\\([^ \t\n\r,<>]+\\)\\s-*[,#]\\s-*%s[^=&>]*&gt;"
 		 kexport:kcell-partial-reference-regexp)
 	 'kexport:html-file-klink))
   "*List of (regexp . replacement-pattern) elements applied in order.
@@ -401,7 +401,7 @@ used.  Also converts Urls and Klinks into Html hyperlinks."
 By default, this retains newlines within cells as they are.  With
 optional prefix arg, SOFT-NEWLINES-FLAG, hard newlines are not
 used.  Also converts Urls and Klinks into Html hyperlinks.
-!! STILL TODO:
+!! STILL TODO / FIX:
   Make delimited pathnames into file links (but not if within klinks).
   Copy attributes stored in cell 0 and attributes from each cell."
   (interactive (list (read-file-name
@@ -508,13 +508,18 @@ used.  Also converts Urls and Klinks into Html hyperlinks.
                      (princ "<ul>\n")
                      (push is-last-sibling no-sibling-stack))
                  (princ "</li>\n")
-                 (when is-last-sibling
+                 ;; Close a parent only when one is open, keeping open and
+                 ;; close tags balanced
+                 (when (and is-last-sibling no-sibling-stack)
                    (princ "</ul>\n")
                    (princ "</li>\n")
-                   (pop no-sibling-stack)
-                   (while (pop no-sibling-stack)
-                     (princ "</ul>\n")
-                     (princ "</li>\n"))))))
+                   (let ((last (pop no-sibling-stack)))
+                     ;; Close an ancestor only when the cell just closed was
+                     ;; its last child
+                     (while (and last no-sibling-stack)
+                       (princ "</ul>\n")
+                       (princ "</li>\n")
+                       (setq last (pop no-sibling-stack))))))))
 	   kotl-kview t)
 
           (princ "</ul>\n")

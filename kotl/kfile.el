@@ -3,7 +3,7 @@
 ;; Author:       Bob Weiner
 ;;
 ;; Orig-Date:    10/31/93
-;; Last-Mod:     17-Oct-26 at 00:10:26 by Bob Weiner
+;; Last-Mod:     28-Nov-26 at 01:35:41 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -565,7 +565,12 @@ handle, whenever this is possible."
       (unwind-protect
 	  (progn
 	    (emacs-lisp-mode)
-	    (let ((print-escape-newlines kfile:escape-newlines))
+	    (let ((print-escape-newlines kfile:escape-newlines)
+                  ;; Next two settings prevent any user setting from
+                  ;; limiting the kcell data saved to the file and breaking
+                  ;; the koutline file format -- RSW, 2026-11-28
+                  (print-length nil)
+                  (print-level nil))
 	      (prin1 object (current-buffer)))
 	    (goto-char (point-min))
 	    (while (not (smart-eobp))
