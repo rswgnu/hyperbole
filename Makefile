@@ -3,7 +3,7 @@
 # Author:       Bob Weiner
 #
 # Orig-Date:    15-Jun-94 at 03:42:38
-# Last-Mod:     29-Nov-26 at 21:23:45 by Mats Lidell
+# Last-Mod:     29-Nov-26 at 17:39:03 by Bob Weiner
 #
 # Copyright (C) 1994-2026  Free Software Foundation, Inc.
 # See the file HY-COPY for license information.
@@ -70,18 +70,18 @@
 #               To release a Hyperbole Emacs package. The release
 #               process uses a pre and a post step as documented below.
 #
-#		Pre:
-#                   If any distribution file names have changed, email ELPA maintainer and update Hyperbole
-#                   Hyperbole melpa recipe before doing anything else.
-#		    M-x hypb-release-update-version (Update all version strings except in Hyperbole.el)
-#                   make doc
-#                   make version
-#                   make pkg        # Eyeball that it looks right
-#		    -- Do all other preparations left for the release.
-#		    -- Commit and push all updates to master
-#		    make release-pre - Creates release branch, updates package version header,
-#			creates a PR with the changes for review.
-#
+#		Release Process:
+#                   1.  Create a new branch from master, e.g. pre-9.3.3
+#                   2.  If any distribution file names have changed, email ELPA maintainer and update Hyperbole
+#                       Hyperbole melpa recipe before doing anything else.
+#                   3.  M-x hypb-release-update-version (Update all version strings except in Hyperbole.el)
+#                   4.  make doc
+#                   5.  make version
+#                   6.  make pkg        # Eyeball that it looks right
+#                   7.  Commit and push all updates to master
+#                   8.  make release - Creates release branch, updates package version header,
+#                       creates a PR with the changes for review and does all of the Post-release steps.
+#               ----
 #		Post:
 #                   Approve and merge the PR from the pre step.
 #		    make release-post	- CAUTION: When this prompts to merge the tagged commit,

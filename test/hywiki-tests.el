@@ -3,7 +3,7 @@
 ;; Author:       Mats Lidell
 ;;
 ;; Orig-Date:    18-May-24 at 23:59:48
-;; Last-Mod:     29-Nov-26 at 09:51:36 by Bob Weiner
+;; Last-Mod:     29-Nov-26 at 14:15:13 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -1353,12 +1353,9 @@ Note special meaning of `hywiki-allow-plurals-flag'."
 
 (ert-deftest hywiki-tests--save-referent-keyseries-use-menu ()
   "Verify saving and loading a referent keyseries works using Hyperbole's menu."
-  ;; !! TODO: Fix.
-  ;; This fails intermittently, so is essentially disabled by backquoting
-  ;; the code.  See expanded test case below.
   (skip-unless (not noninteractive))
   (hywiki-tests--preserve-hywiki-mode
-    `(let* ((my-wiki-page (cdr (hywiki-add-page "MyWikiPage")))
+    (let* ((my-wiki-page (cdr (hywiki-add-page "MyWikiPage")))
             (mode-require-final-newline nil))
        (unwind-protect
 	   (hy-test-helpers:with-current-buffer (find-file my-wiki-page)
@@ -1366,11 +1363,11 @@ Note special meaning of `hywiki-allow-plurals-flag'."
 	     (hywiki-tests--insert "WikiWord")
              (hypb:save-buffer-silently)
              (goto-char 4)
-	     (should (hact 'kbd-key "C-u C-h hhck {C-e SPC ABC} RET"))
-	     (hy-test-helpers:consume-input-events)
-	     (should (equal (cons 'key-series "C-e SPC {ABC}")
+	     (should (hact 'kbd-key "C-u C-h hhck C - e SPC { A B C } RET"))
+ 	     (hy-test-helpers:consume-input-events)
+	     (should (equal (cons 'key-series "{C-e {ABC}}")
 			    (hywiki-get-referent "WikiWord")))
-	     (should (string-equal "Wiki{C-e ABC}Referent"
+	     (should (string-equal "Wik{iWord{ABC}}"
 				   (buffer-substring-no-properties
 				    (point-min)
 				    (point-max)))))

@@ -2,6 +2,87 @@
 				 by Bob Weiner
 
 ========================================================================
+*                                   V9.3.3
+========================================================================
+
+** ACTION AND ASSIST KEYS  (See "(hyperbole)Smart Keys").
+
+
+  *** smart-org: In Org mode, with [[(hyperbole)Smart Key - Org Mode][`hsys-org-enable-smart-keys']] set to
+      :buttons, ensure opening and closing quotes select the delimited region.
+      Previously, this worked only on closing quotes.
+
+  *** Reload Smart Keys: {M-RET} at the beginning of the top-level
+      minibuffer menu reloads the Smart Key functions for times when the
+      code is updated.  Now it includes reloading of the Option, HyRolo
+      and HyWiki menus as well as the minibuffer menu keymap.  It also
+      resets the Hyperbole version number in menus in case it has changed.
+
+** BUTTONS  (See [[(hyperbole)Buttons]]).
+
+  *** Lambda Function Actions: Add initial support for using lambda
+      functions as button actions.
+
+** DOCUMENTATION  (See "README.md").
+
+  *** Copy Code: Add copy buttons for use with Hyperbole use-package
+      code in Hyperbole Manual and README.md.html.
+
+** HYWIKI  (See [[(hyperbole)HyWiki]]).
+
+  *** Export to HTML: Ensure HyWikiWord links are exported even when
+  `hywiki-mode' is disabled.
+
+** KOUTLINER  (See [[(hyperbole)Koutliner]]).
+
+  *** Klinks: Converted all EXAMPLE.kotl klinks from use @ to #, as that
+      is the new standard.  Disallow whitespace after # if there are no
+      angle bracket delimiters around the klink.
+
+  *** Export to HTML: Add export support for klinks that use # rather
+      than @, e.g. <#2a=015>.
+
+  *** Export to HTML: Update man/hyperbole.css to include 10 pixel left
+      and right margins and to set width properly to 100% for adaptive
+      display.
+
+** MENUS  (See [[(hyperbole)Menus]]).
+
+  *** Minibuffer Menu Changes:
+
+  **** HyRolo coPy: Add "coPy" to prompt for and copy a HyRolo entry
+       link to the 'kill-ring' and clipboard (on Hyperbole pulldown
+       menu, it is: Choose-and-Copy-Entry-Link).
+
+  **** HyRolo Link: Add Link menu entry and doc for choosing and
+       inserting an implicit link to a HyRolo entry (on Hyperbole
+       pulldown menu, it is: Insert-Entry-Link-at-Point).
+
+** PROGRAMMING INTERFACE CHANGES  (See [[(hyperbole)Embedding Hyperbole]]).
+
+  *** hsys-org-format-heading: Rename from 'hywiki-org-format-heading'
+      so can be used in both HyWiki and HyRolo.
+
+  *** hyrolo-fgrep: Make 2nd call to 'hyrolo-fgrep-logical' capture
+      'total-matches'.
+
+  *** hyrolo-grep-file, hyrolo-grep-file, hyrolo-fgrep, hyrolo-grep: Use
+      'max-matches' value of :link to return a list of the first
+      matching entry parts: (absolute-path-or-buffer-name-of-entry
+      entry-headline) or nil when no entry is found.
+
+ *** Makefile (release): Semi-automated target for creating a release.
+              (release-pre-check): Prompt user if relevant preparations
+     have been made for a release.
+
+** TEST CASES  (See [[${hyperb:dir}/test]]).
+
+  *** kotl-mode--org-cycling: Add tests for Org-style visibility cycling
+      in the Koutliner.
+
+  *** kotl-mode--insert-initial-tab-in-cell-row): Add this test.
+
+========================================================================
 *                                   V9.3.2
 ========================================================================
 
@@ -32,7 +113,6 @@
 
   *** [[hywiki/HyWikiMenus.org]]: Add missing entries from the current
       HyWiki menu.
-
 
 ** PROGRAMMING INTERFACE CHANGES  (See [[(hyperbole)Embedding Hyperbole]]).
 
@@ -377,52 +457,52 @@
 
 ** PROGRAMMING INTERFACE CHANGES  (See [[(hyperbole)Embedding Hyperbole]]).
 
-  **** Add [[hypb:count-visible-lines]].
+  *** Add [[hypb:count-visible-lines]].
 
-  **** [[kcell-view:sibling-p]]: Return sibling idstamp rather than t, so
-       can jump back to it.
-       [[kcell-view:child-p]]: Return child idstamp rather than t, so can
-       jump back to it.
+  *** [[kcell-view:sibling-p]]: Return sibling idstamp rather than t, so
+      can jump back to it.
+      [[kcell-view:child-p]]: Return child idstamp rather than t, so can
+      jump back to it.
 
-  **** Add [[kotl-mode:cycle-locally]] and [[kotl-mode:cycle-globally]].
+  *** Add [[kotl-mode:cycle-locally]] and [[kotl-mode:cycle-globally]].
 
-  **** Add [[kotl-mode:demote-siblings]] and [[kotl-mode:promote-siblings]] to
-       move siblings at and following point down or up levels.
+  *** Add [[kotl-mode:demote-siblings]] and [[kotl-mode:promote-siblings]] to
+      move siblings at and following point down or up levels.
 
-  **** [[kotl-mode:demote-tree]], [[kotl-mode:promote-tree]]: If given a null
-       prefix arg, set it to 1, so does a normal one-level shift.
+  *** [[kotl-mode:demote-tree]], [[kotl-mode:promote-tree]]: If given a null
+      prefix arg, set it to 1, so does a normal one-level shift.
 
-  **** [[kotl-mode:mark-whole-buffer]]: Allow selection of entire buffer
-       including first relative id, so can copy it with all labels.
+  *** [[kotl-mode:mark-whole-buffer]]: Allow selection of entire buffer
+      including first relative id, so can copy it with all labels.
 
-  **** Add [[kotl-mode:show-to-level]] and [[kotl-mode:show-lines-per-cell]].
+  *** Add [[kotl-mode:show-to-level]] and [[kotl-mode:show-lines-per-cell]].
 
-  **** Add these functions to support Org-style cycling:
-         [[kotl-mode:all-cells-all-lines-visible-p]],
-         [[kotl-mode:all-cells-one-line-visible-p]],
-         [[kotl-mode:at-cell-empty-first-line-p]],
-         [[kotl-mode:current-level]],
-         [[kotl-mode:previous-cell-level]],
-         [[kotl-mode:root-first-line-only-shown-p]],
-         [[kotl-mode:show-root-first-line]],
-         [[kotl-mode:show-tree-children-first-lines]],
-         [[kotl-mode:top-cells-one-line-visible-p]],
-         [[kotl-mode:tree-collapsed-p]]
+  *** Add these functions to support Org-style cycling:
+        [[kotl-mode:all-cells-all-lines-visible-p]],
+        [[kotl-mode:all-cells-one-line-visible-p]],
+        [[kotl-mode:at-cell-empty-first-line-p]],
+        [[kotl-mode:current-level]],
+        [[kotl-mode:previous-cell-level]],
+        [[kotl-mode:root-first-line-only-shown-p]],
+        [[kotl-mode:show-root-first-line]],
+        [[kotl-mode:show-tree-children-first-lines]],
+        [[kotl-mode:top-cells-one-line-visible-p]],
+        [[kotl-mode:tree-collapsed-p]]
 
-  **** [[kotl-mode:emulate-tab]]: Add this customization to determine where
-       in cells the {TAB} key will indent or insert tabs.
+  *** [[kotl-mode:emulate-tab]]: Add this customization to determine where
+      in cells the {TAB} key will indent or insert tabs.
 
-  **** Add these to support Org-style cycling:
-         [[kotl-mode:before-tab-emulation-hook]],
-	 [[kotl-mode:tab-pre-hook]],
-         [[kotl-mode:tab-post-hook]],
-	 [[kotl-mode:tab-command]]
+  *** Add these to support Org-style cycling:
+        [[kotl-mode:before-tab-emulation-hook]],
+        [[kotl-mode:tab-pre-hook]],
+        [[kotl-mode:tab-post-hook]],
+	[[kotl-mode:tab-command]]
 
-  **** Add [[kvspec:reset]] to reset view spec to [[kvspec:default]] and set this
-       default in [[kfile:read-v4-or-v3]] and [[kvspec:update]].
+  *** Add [[kvspec:reset]] to reset view spec to [[kvspec:default]] and set this
+      default in [[kfile:read-v4-or-v3]] and [[kvspec:update]].
 
-  **** Add [[smart-flash-tag-at-point]] to flash programming identifier
-       implicit links.
+  *** Add [[smart-flash-tag-at-point]] to flash programming identifier
+      implicit links.
 
 
 ========================================================================
