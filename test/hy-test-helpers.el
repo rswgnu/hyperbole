@@ -3,7 +3,7 @@
 ;; Author:       Mats Lidell <matsl@gnu.org>
 ;;
 ;; Orig-Date:    30-Jan-21 at 12:00:00
-;; Last-Mod:     19-Nov-26 at 14:29:30 by Bob Weiner
+;; Last-Mod:     25-Nov-26 at 22:20:32 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -24,12 +24,29 @@
 (require 'hywiki)     ;; For `hywiki-word-face-at-p' and (require 'hypb)
 (eval-when-compile (require 'cl-lib))
 
+(defmacro hy-test-helpers:with-current-buffer (buffer-or-name &rest body)
+  "Execute the forms in BODY with BUFFER-OR-NAME temporarily current.
+Set window buffer to ensure *ert* test buffer is not the current buffer
+when `body' runs.
+
+BUFFER-OR-NAME must be a buffer or the name of an existing buffer.
+The value returned is the value of the last form in BODY.  See
+also `hy-test-helpers:with-temp-buffer'."
+  (declare (indent 1) (debug t))
+  `(save-current-buffer
+     (set-window-buffer (selected-window) (set-buffer ,buffer-or-name))
+     ,@body))
+
 (defmacro hy-test-helpers:with-temp-buffer (&rest body)
-  "Log a message of DESCRIP; return the time in seconds to run rest, BODY."
+  "Create a temporary buffer, and evaluate BODY there like `progn'.
+Set window buffer to ensure *ert* test buffer is not the current buffer
+when `body' runs.
+
+The buffer does not run the hooks `kill-buffer-hook',
+`kill-buffer-query-functions', and `buffer-list-update-hook'.
+See also `with-temp-file' and `with-output-to-string'."
   (declare (indent 1) (debug (form body)))
   `(with-temp-buffer
-     ;; Next line is necessary to ensure *ert* buffer is not
-     ;; the current buffer when `body' runs
      (set-window-buffer (selected-window) (current-buffer))
      ,@body))
 
@@ -46,10 +63,16 @@
        ,elapsed)))
 
 (defun hy-test-helpers:consume-input-events ()
-  "Use `recursive-edit' to consume the events kbd-key generates."
-  (run-with-timer
-   0.5 nil (lambda () (if (> (recursion-depth) 0) (exit-recursive-edit))))
-  (recursive-edit))
+  "Consume `kbd-key' events via `recursive-edit' for up to 0.5 seconds.
+On any error or interrupt, clear the input queue of unread commands."
+  (let ((timeout (run-with-timer
+                  0.5 nil (lambda ()
+                            (when (> (recursion-depth) 0)
+                              (exit-recursive-edit))))))
+    (unwind-protect
+        (recursive-edit)
+      (cancel-timer timeout)
+      (setq unread-command-events nil))))
 
 (defun hy-test-helpers:ensure-link-possible-type (type)
   "At point, ensure `hui:link-possible-types' returns a single TYPE."

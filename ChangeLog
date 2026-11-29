@@ -1,3 +1,195 @@
+2026-11-29  Bob Weiner  <rsw@gnu.org>
+
+* hywiki.el (hywiki-cache-save): Mod time is per second accuracy; set
+    dir mod time again here in case has crossed to the next second
+
+* test/hywiki-tests.el (hywiki-tests--save-referent-info-index-use-menu,
+                        hywiki-tests--save-referent-info-node-use-menu):
+    Skip these tests when in batch mode because they try to read from
+    stdin which is /dev/null.  Also, delete the *info* buffer only when
+    it is found.
+                       (hywiki-tests--get-page-list-for-new-wiki-directory-after-added-referent):
+                       (hywiki-tests--add-referent): Fix to make
+    referent a 'path-link' type since the previous 'page' does not allow
+    for a full-path argument.
+                       (hywiki-tests--insert-by-char): Fix failures due
+    to any 'unread-command-events' queued prior to test start.
+
+2026-11-28  Bob Weiner  <rsw@gnu.org>
+
+* kotl/kexport.el (kexport:html-replacement-alist): Fix to handle
+    export of klinks using # rather than @ in front of cell refs.
+
+* hywiki.el (hywiki-add-org-roam-node): Fix so byte-compiler never
+    triggers an undefined 'cl-struct-org-roam-node-tags' symbol.
+            (hywiki-get-referent-hasht): Fix so skips WikiWord
+    highlighting if in the middle of a `hywiki-cache-save' call as
+    the `sit-for' in the highlight code can cause a 'throw' exit that
+    interrupts the save.
+
+* test/hywiki-tests.el (hywiki-tests--execute-commands,
+                        hywiki-tests--command-execute): Remove
+    duplicate calls of 'post-self-insert-hook' since
+    'self-insert-commands' always runs this itself (comment about
+    nested self-insert calls not running this were wrong.
+
+* hui-mouse.el (smart-org): Fix to ensure opening and closing quotes
+    are handled consistently in Org mode when `hsys-org-enable-smart-keys'
+    is :buttons, executing the same Smart Key functions as in other
+    modes.  Add this clause:
+     (and (apply #'derived-mode-p '(org-mode))
+          (eq (char-syntax (following-char)) ?\")))
+
+* hywiki.el (hywiki-word-highlight-in-buffers): Fix that potential
+    rebuild of HyWiki cache in 'hywiki-get-referent-hasht' comes
+    after WikiWords are highlighted in buffers.  Move it to before.
+
+* test/hyperbole-tests.el (hyperbole-tests--key-bindings): Fix to
+    nullify any global-binding of "M-o" to ensure that Hyperbole
+    initializes that key during this test.
+
+* hpath.el (hpath:relative-arguments): Fix where 'loc' could be
+    nil and 'buffer-local-value' call could fail.  Use
+    (current-buffer) in such cases.
+
+* test/hyperbole-tests.el (hyperbole-key-bindings): Rename this
+    function to 'hyperbole-tests--key-bindings' so it cannot have
+    a name conflict with Hyperbole proper.
+
+* man/hyperbole.css (body): Set max-width properly and set left
+    and right padding to 10px each so text does not run to edge of
+    the page.
+
+* kotl/kfile.el (kfile:print-to-string): Fix bug where a change to
+    'print-length' or 'print-level' could limit the total count of
+     cells that the Koutliner saves and thereby corrupts the saved
+     file.
+  kotl/EXAMPLE.kotl: Revert to version prior to corruption, with
+    post-corruption text changes.
+
+* hmouse-tag.el (smart-tags-find-p): Update to prevent etags xref
+    backend from prompting for a tags table when one is not found
+    since this is a predicate which should not be interactive.
+
+2026-11-27  Bob Weiner  <rsw@gnu.org>
+
+* hmouse-drv.el (hkey-help, hkey-help-hbut): Gracefully handle the case
+    where 'actype' or 'type-help-func' is nil.
+
+* hbut.el (hbut:act): Fix so nil value of 'hbut' sets 'hbut' to
+    'hbut:current' rather than copying the nil value to 'hbut:current'
+
+* hact.el (actype:action-body): Conditionalize 'symbol-name' call
+    with check that 'actype' is a symbol first, since now may be
+    a lambda.
+
+2026-11-26  Bob Weiner  <rsw@gnu.org>
+
+* hact.el (actype:action-body):
+  hmouse-drv.el (action-key-internal, assist-key-internal,
+                 hmouse-set-point-at, hmouse-release, hmouse-function):
+  hui-mouse.el (smart-org):
+  hywiki.el (hywiki-display-find):
+  hsys-org-roam.el (hsys-org-roam-consult-grep):
+  kotl/kotl-mode.el (kotl-mode:action-key): Use functionp instead of
+    fboundp to allow use of lambda functions in addition to symbols.
+
+2026-11-25  Bob Weiner  <rsw@gnu.org>
+
+* man/hyperbole.texi (HyWiki Menu): Fix that descriptions of 'hywiki-mode'
+    menu setting options All-Editable-Buffers and HyWiki-Pages-Only were
+    swapped.
+                     (Global Buttons): Fix writeup of Gbut/Act menu item
+    which mistakenly mentioned prompts from Gbut/Create.
+                     (HyControl): Fix function name to include
+    windows-grid rather than window-grid.
+                     (HyRolo Menu): Fix 'hyrolo-mail' to be 'hyrolo-mail-to'.
+		     (Adding and Killing): Fix description of {C-c ; p}
+    (kotl-mode:add-prior-cell) to: adds a preceding sibling to the cell at
+    point.  Also, fix description of {C-u C-c ; p} binding to be: adds a
+    new cell as the first child of the current cell's parent, not as the
+    sibling successor of the parent (that is 'kotl-mode:add-after-parent',
+    which has no key binding).
+                     (Koutliner Keys): Remove 'kotl-mode:add-below-parent'
+    which has no key binding.
+  kotl/EXAMPLE.kotl: Fix descriptions of {C-c ; p} and {C-u C-c ; p}.
+    Add descriptions of 'kotl-mode:add-before/after-parent'.
+
+* test/hy-test-helpers.el (hy-test-helpers:with-current-buffer): Add to
+    fix intermittent failures in -use-menu tests:
+      hywiki-tests--save-referent-global-button-use-menu,
+      hywiki-tests--save-referent-keyseries-use-menu,
+      hywiki-tests--save-referent-command-use-menu,
+      hywiki-tests--save-referent-find-use-menu,
+      hywiki-tests--save-referent-info-index-use-menu,
+      hywiki-tests--save-referent-info-node-use-menu.
+
+* test/hy-test-helpers.el (hy-test-helpers:consume-input-events):
+    Discard any unread command events before exiting and cancel
+    'recursive-edit' timeout.
+    This prevents Hyperbole minibuffer menus from leaving unread events
+    in the input queue.
+
+* man/hyperbole.css - Fix font-size comment to use /* */.
+    Fix missing colon and semicolon between margin and padding settings
+    so they work properly.
+
+* hywiki.el (hywiki-word-store-around-point): Remove check call to
+    'hywiki-ignore-command-hooks-p' so that internal state variables
+    are always set, even if one command calls another.  So this
+    'pre-command-hook' runs at every level of nested command execution
+    allowing the 'post-command-hook' to use last nested command state but
+    only execute once at the end of the top-level hook.  This prevents
+    the internal state variables from being nil/uninitialized when the
+    'post-command-hook' is run.  Update doc string to reflect this.
+
+* test/hywiki-tests.el (hywiki-tests--edit-string-pairs): Add this
+    function to run specific 'string-pairs' and explain use of
+    <action-buttons> and {WikiWord#section} ref syntax in the doc
+    string of this variable.
+                       (hywiki-tests--edit): Add doc string and fix
+    so it saves all test failures in 'failed-tests' and checks for any
+    failures at the end so that the test succeeds or fails properly.
+
+2026-11-24  Bob Weiner  <rsw@gnu.org>
+
+* man/hyperbole.texi (Koutliner Keys): Add {C-c ; p} binding to
+    proper 'kotl-mode:add-prior-cell' and remove from improper
+    'kotl-mode:add-below-parent'.
+
+* hywiki.el (hywiki-word-highlight-post-command): Fix with an
+    add of the missing 'save-excursion' needed around
+    'hywiki--maybe-rehighlight-at-point' call.
+            (hywiki-add-glossary-entry): Change 'hyrolo-grep'
+    check for existing entry to be an exact match so does not
+    wrongly find a substring match.
+
+2026-11-23  Bob Weiner  <rsw@gnu.org>
+
+* hywiki.el (hywiki-org-export-function): Fix to ensure HyWikiWord
+    links are exported even when 'hywiki-mode' is disabled.
+            (hywiki-make-referent-hasht): Eval data from cache file
+    only if it consists of a single 'setq' expression to prevent
+    eval of arbitrary code.
+            (hywiki-cache-save): Remove unneeded quote before
+    mod-time since it is now an integer.   Add a comment line
+    with a UTC timestamp of the cache file mod/save time for
+    reference.
+            (hywiki-kill-buffer-hook): If just deleted the last
+    HyWikiWord, ensure all its references are dehighlighted
+    because 'hywiki-get-referent-hasht' will not do it.
+
+* man/hyperbole.texi (Promoting and Demoting): Fix reversed {C-c
+    C-<} and {C-c C->} key bindings.
+
+* kotl/kvspec.el (kvspec:update): Fix 'e' viewspec insertion so it
+    does not get placed between a viewspec and its numeric value,
+    e.g. make it c3, not ce3.
+
+* kotl/kexport.el (kexport:html): Add missing check of whether
+    the prior tree has a sibling or not which in larger outlines
+    could generate wrong html.  Fixes balance of open and close
+    <ul> and <li> html tags.
 2026-11-22  Mats Lidell  <matsl@gnu.org>
 
 * test/kotl-mode-tests.el: Use prefix kotl-mode-tests.
@@ -51,12 +243,13 @@
     :html-link-up line and point it to "index.html".  This
     generates the UP link on pages.
             (hywiki-get-referent-hasht): Add line:
+
     (not (hyperb:stack-frame '(hywiki-make-referent-hasht)))
     to fix a re-entrancy bug when retrieving the htable that
-    caused this bug: issue:  In Koutline mode, creating a
-    new WikiWord highlights it everywhere but then killing
-    the page does not dehighlight it, nor does removing it
-    from one location (others remain highlighted).
+    caused this issue: In Koutline mode, creating a new
+    WikiWord highlights it everywhere but then killing the page
+    does not dehighlight it, nor does removing it from one
+    location (others remain highlighted).
 
 2026-11-20  Mats Lidell  <matsl@gnu.org>
 

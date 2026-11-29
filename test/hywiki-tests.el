@@ -3,7 +3,7 @@
 ;; Author:       Mats Lidell
 ;;
 ;; Orig-Date:    18-May-24 at 23:59:48
-;; Last-Mod:     20-Oct-26 at 01:11:58 by Bob Weiner
+;; Last-Mod:     29-Nov-26 at 09:51:36 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -82,11 +82,17 @@ named WikiReferent with a non-page referent type."
     ("(MyWikiWord)WikiWord" "({MyWikiWord})WikiWord")
     ]
    "Vector of (pre-test-cmd-str post-test-str-result [test-name] [doc]) elements.
-Last two elements are optional.")
+Last two elements are optional.
+`pre-test-cmd-str' contains <action-buttons> that execute commands that edit
+the string to produce the result string.  `post-test-str-result' contains
+brace-delimited HyWikiWord references, e.g. \"{MyWikiWord#section} is in
+braces\", so can verify HyWikiWord references are properly highlighted.")
 
 (ert-deftest hywiki-tests--edit ()
+  "Run a series of string pair tests given by `hywiki-tests--edit-string-pairs'."
   (let ((test-num 0)
         (test-time 0.0)
+        test-values
 	before
 	after
 	name
@@ -95,6 +101,7 @@ Last two elements are optional.")
 	markedup-after
 	start
 	end
+        failed-tests
 	hywiki-ref-positions)
     (hywiki-tests--preserve-hywiki-mode
       (unwind-protect
@@ -160,9 +167,12 @@ Last two elements are optional.")
 					                        :markedup (format "%S" markedup-after)
 					                        :before before :after after)))))
 		                     (goto-char (point-min)))))
-	              (error (message "%s ---- %S" err (list :markedup markedup-before
-					                     :test-num test-num
-					                     :before before :after after)))))
+	              (error (progn (setq test-values (list :markedup markedup-before
+					                    :test-num test-num
+					                    :before before
+                                                            :after after))
+                                    (message "%s ---- %S" err test-values)
+                                    (push (nconc test-values (list :error err)) failed-tests)))))
                   hywiki-tests--edit-string-pairs))
         (let ((files '("AI.org" "FAI.org" "Hi.org" "HiHo.org" "HyWiki.org" "HyWikiW.org" "HyWikiWord.org" "MyWikiWord.org" "Non.org" "Wiki.org")))
           ;; Remove buffers for files. We remove empty HyWiki buffers so
@@ -174,7 +184,21 @@ Last two elements are optional.")
           ;; Go over and remove the files that still exists
           (dolist (f files)
             (delete-file f)))))
-    (message "(hywiki-tests--edit): took %.2f seconds" test-time)))
+    (message "(hywiki-tests--edit): took %.2f seconds" test-time)
+    (should-not failed-tests)))
+
+;; Use this to feed different `string-pairs' to `hywiki-tests--edit' since
+;; it can't take parameters.
+(defun hywiki-tests--edit-string-pairs (&optional string-pairs)
+  "Run a series of string pair tests given by `hywiki-tests--edit-string-pairs'.
+Optionally instead, run tests from STRING-PAIRS, which must be a vector of:
+\(pre-test-cmd-str post-test-str-result [test-name] [doc]) elements.
+Last two elements are optional."
+  (let ((hywiki-tests--edit-string-pairs (or string-pairs
+                                             hywiki-tests--edit-string-pairs)))
+    (ert-run-tests-interactively 'hywiki-tests--edit)))
+
+
 
 (defun hywiki-tests--get-brace-strings (s)
   "Return the substrings in S delimited by curly braces {…}, excluding braces.
@@ -192,6 +216,10 @@ Assume no nesting of braces, nor any quoting of braces."
 (defun hywiki-tests--insert-by-char (str)
   "Interactively insert the characters from STR."
   (interactive "sInsert string: ")
+  ;; Remove any possible stray commands before running insert char tests.
+  ;; For example, {C-SPC} runs `set-mark-command', activating a region
+  ;; that can alter command flow.
+  (setq unread-command-events nil)
   (mapc (lambda (c)
 	  (setq unread-command-events (nconc unread-command-events
 					     (listify-key-sequence
@@ -235,11 +263,8 @@ Assume no nesting of braces, nor any quoting of braces."
       (when this-command
 	(run-hooks 'pre-command-hook)
 	(command-execute this-command)
-	(when (and (symbolp this-command)
-		   (string-suffix-p "self-insert-command" (symbol-name this-command)))
-	    ;; Force execution of `post-self-insert-hook' since is not
-	    ;; run automatically when not in top-level command processing
-	  (run-hooks 'post-self-insert-hook))
+	;; NOTE: `self-insert-command' runs `post-self-insert-hook' itself.
+	;; Don't duplicatively run it here again.
 	(run-hooks 'post-command-hook)))))
 
 (defun hywiki-tests--interpolate-buffer ()
@@ -290,9 +315,8 @@ around the call.  This is for simulating the command loop."
       ;; evaluation.  This prevents false switching to the *ert* test
       ;; buffer when debugging.
       (set-buffer buf)
-      (when (memq this-command (list 'self-insert-command
-				     (key-binding [remap self-insert-command])))
-	(run-hooks 'post-self-insert-hook))
+      ;; NOTE: `self-insert-command' runs `post-self-insert-hook' itself.
+      ;; Don't duplicatively run it here again.
       (run-hooks 'post-command-hook))))
 
 (defun hywiki-tests--kill-empty-wiki-buffer (wikifile)
@@ -737,7 +761,7 @@ Both mod-time and checksum must be changed for a test to return true."
   "Verify `hywiki-get-wikiword-list' is empty for new `hywiki-directory'."
   (defvar hywiki-add-referent-hook)
   (hywiki-tests--preserve-hywiki-mode
-    (let ((referent '(page . "/tmp/a.org"))
+    (let ((referent '(path-link . "/tmp/a.org"))
           (hywiki-add-referent-hook 'test-func))
       (mocklet (((test-func) => t))
         (should (equal referent (hywiki-add-referent "WikiWord" referent))))
@@ -1148,8 +1172,7 @@ Note special meaning of `hywiki-allow-plurals-flag'."
   "Verify `hywiki-add-referent'."
   (defvar hywiki-add-referent-hook)
   (hywiki-tests--preserve-hywiki-mode
-    (let* ((file "/tmp/a.org")
-	   (referent (cons 'page file)))
+    (let* ((referent '(path-link . "/tmp/a.org")))
       (should-not (hywiki-add-referent "notawikiword" referent))
       (should (hywiki-add-referent "WikiWord" referent))
       (should (equal referent (hywiki-get-referent "WikiWord"))))))
@@ -1328,7 +1351,7 @@ Note special meaning of `hywiki-allow-plurals-flag'."
     (hy-test-helpers:ert-simulate-keys "ABC\r"
       (hywiki-add-key-series wiki-word-non-page))))
 
-(ert-deftest hywiki-tests--save-referent-keyseribes-use-menu ()
+(ert-deftest hywiki-tests--save-referent-keyseries-use-menu ()
   "Verify saving and loading a referent keyseries works using Hyperbole's menu."
   ;; !! TODO: Fix.
   ;; This fails intermittently, so is essentially disabled by backquoting
@@ -1338,8 +1361,7 @@ Note special meaning of `hywiki-allow-plurals-flag'."
     `(let* ((my-wiki-page (cdr (hywiki-add-page "MyWikiPage")))
             (mode-require-final-newline nil))
        (unwind-protect
-           (progn
-	     (find-file my-wiki-page)
+	   (hy-test-helpers:with-current-buffer (find-file my-wiki-page)
 	     (erase-buffer)
 	     (hywiki-tests--insert "WikiWord")
              (hypb:save-buffer-silently)
@@ -1381,14 +1403,13 @@ Note special meaning of `hywiki-allow-plurals-flag'."
       (hywiki-add-command wiki-word-non-page))))
 
 (ert-deftest hywiki-tests--save-referent-command-use-menu ()
-  "Verify saving and loading a referent command works using Hyperbole's menu.."
+  "Verify saving and loading a referent command works using Hyperbole's menu."
   (skip-unless (not noninteractive))
   (hywiki-tests--referent-test
-    (progn
-      (sit-for 0.2)
-      (cons 'command #'hywiki-tests--command))
-    (should (hact 'kbd-key "C-u C-h hhc WikiReferent RET c hywiki-tests--command RET"))
-    (hy-test-helpers:consume-input-events)))
+    (cons 'command #'hywiki-tests--command)
+    (hy-test-helpers:with-current-buffer (current-buffer)
+      (should (hact 'kbd-key "C-u C-h hhc WikiReferent RET c hywiki-tests--command RET"))
+      (hy-test-helpers:consume-input-events))))
 
 ;; Find
 (ert-deftest hywiki-tests--save-referent-find ()
@@ -1400,17 +1421,18 @@ Note special meaning of `hywiki-allow-plurals-flag'."
 (ert-deftest hywiki-tests--save-referent-find-use-menu ()
   "Verify saving and loading a referent find works using Hyperbole's menu."
   (skip-unless (not noninteractive))
-  (hywiki-tests--preserve-hywiki-mode   ;;FIXME: Double check this - two wiki folders
+  ;; FIXME: Double check this - two wiki folders
+  (hywiki-tests--preserve-hywiki-mode
     (hywiki-tests--referent-test
       (progn
         (sit-for 0.2)
         (cons 'find #'hywiki-word-grep))
-      (find-file wiki-page)
-      (hywiki-tests--insert "\nWikiReferent\n")
-      (hypb:save-buffer-silently)
-      (goto-char (point-min))
-      (should (hact 'kbd-key "C-u C-h hhc WikiReferent RET f RET"))
-      (hy-test-helpers:consume-input-events))))
+      (hy-test-helpers:with-current-buffer (find-file wiki-page)
+        (hywiki-tests--insert "\nWikiReferent\n")
+        (hypb:save-buffer-silently)
+        (goto-char (point-min))
+        (should (hact 'kbd-key "C-u C-h hhc WikiReferent RET f RET"))
+        (hy-test-helpers:consume-input-events)))))
 
 ;; Global-button
 (ert-deftest hywiki-tests--save-referent-global-button ()
@@ -1425,13 +1447,13 @@ Note special meaning of `hywiki-allow-plurals-flag'."
   (skip-unless (not noninteractive))
   (hywiki-tests--referent-test
     (cons 'global-button "global")
-    (let* ((gbut-file (make-temp-file hbmap:filename nil nil))
+    (let* ((gbut-file (make-temp-file  nil nil))
 	   (hbmap:filename (file-name-nondirectory gbut-file))
 	   (hbmap:dir-user (file-name-directory gbut-file))
 	   (hbmap:dir-filename (expand-file-name  "HBMAP" hbmap:dir-user))
            (gbut-buffer (find-file-noselect gbut-file)))
       (unwind-protect
-	  (progn
+	  (hy-test-helpers:with-current-buffer gbut-buffer
             (gbut:ebut-program "global" 'link-to-file gbut-file)
             (should (hact 'kbd-key "C-u C-h hhc WikiReferent RET g global RET"))
             (hy-test-helpers:consume-input-events))
@@ -1459,18 +1481,24 @@ Note special meaning of `hywiki-allow-plurals-flag'."
 
 (ert-deftest hywiki-tests--save-referent-info-index-use-menu ()
   "Verify saving and loading a referent info index works using Hyperbole's menu."
-  ;; !! TODO FIX
   (skip-unless (not noninteractive))
-  (ert-skip "The menu key sequence works when used manually but fails here for unknown reasons. Skip this for now.")
   (hywiki-tests--referent-test
-    (cons 'info-index "(emacs)files")
-    (save-excursion
-      (unwind-protect
-          (progn
-	    (info "(emacs)files")
-            (should (hact 'kbd-key "C-u C-h hhc WikiReferent RET i (emacs)files RET"))
-            (hy-test-helpers:consume-input-events))
-        (kill-buffer "*info*")))))
+    (progn
+      (sit-for 0.2)
+      (cons 'info-index "(emacs)files"))
+    (hy-test-helpers:with-current-buffer (current-buffer)
+      (save-excursion
+        (unwind-protect
+            (progn
+	      ;; (info "(emacs)Files")
+              (should (hact 'kbd-key "C-u C-h hhc WikiReferent RET i (emacs)Files RET"))
+              (hy-test-helpers:consume-input-events)
+              (hywiki-display-referent "WikiReferent")
+              (should (equal (file-name-nondirectory Info-current-file)
+                             "emacs"))
+              (should (equal Info-current-node "Files")))
+          (when (get-buffer "*info*")
+            (kill-buffer "*info*")))))))
 
 ;; Info node
 (ert-deftest hywiki-tests--save-referent-info-node ()
@@ -1485,19 +1513,18 @@ Note special meaning of `hywiki-allow-plurals-flag'."
 
 (ert-deftest hywiki-tests--save-referent-info-node-use-menu ()
   "Verify saving and loading a referent info node works using Hyperbole's menu."
-  ;; !! TODO FIX
   (skip-unless (not noninteractive))
-  (ert-skip "The menu key sequence works when used manually but fails here for unknown reasons. Skip this for now.")
   (hywiki-tests--referent-test
     (progn
       (sit-for 0.2)
       (cons 'info-node "(emacs)"))
     (save-excursion
       (unwind-protect
-          (progn
+	  (hy-test-helpers:with-current-buffer (current-buffer)
             (should (hact 'kbd-key "C-u C-h hhc WikiReferent RET n (emacs) RET"))
             (hy-test-helpers:consume-input-events))
-        (kill-buffer "*info*")))))
+        (when (get-buffer "*info*")
+          (kill-buffer "*info*"))))))
 
 ;; Path link
 (ert-deftest hywiki-tests--save-referent-path-link ()
@@ -1541,8 +1568,10 @@ Note special meaning of `hywiki-allow-plurals-flag'."
 ;;     (progn
 ;;       (sit-for 0.2)
 ;;       (cons 'org-roam-node "node-title"))
-;;     (let ((buf (current-buffer)))
-;;       (set-buffer buf)
+;;     ;; Ensure point remains in the same buffer before and after SEXP
+;;     ;; evaluation.  This prevents false switching to the *ert* test
+;;     ;; buffer when debugging.
+;;     (hy-test-helpers:with-current-buffer (current-buffer)
 ;;       (mocklet (
 ;;                 ((hypb:require-package 'org-roam) => t)
 ;; 	        ((org-roam-node-read) => "node")
@@ -1552,11 +1581,7 @@ Note special meaning of `hywiki-allow-plurals-flag'."
 ;;                 ((hywiki-create-referent-and-display "WikiReferent") => t)
 ;;                 )
 ;;         (should (hact 'kbd-key "C-u C-h hhc WikiReferent RET r"))
-;;         ;; Ensure point remains in the same buffer before and after SEXP
-;;         ;; evaluation.  This prevents false switching to the *ert* test
-;;         ;; buffer when debugging.
-;;         (hy-test-helpers:consume-input-events)))r
-;;     ))
+;;         (hy-test-helpers:consume-input-events)))))
 
 (ert-deftest hywiki-tests--delete-parenthesised-char ()
   "Verify removing a char between parentheses only removes the char.
@@ -1585,8 +1610,8 @@ See gh#rswgnu/hyperbole/669."
 
 (defun hywiki-tests--hywiki-face-regions (&optional beg end)
   "Return (start . end) for all hywiki--word-face overlays in buffer.
-The result is returned as a lexicographical sorted list to make
-comparison with expected overlays stable."
+  The result is returned as a lexicographical sorted list to make
+  comparison with expected overlays stable."
   (let (overlay-list)
     (dolist (overlay (overlays-in (or beg (point-min)) (or end (point-max))))
       (when (equal (overlay-get overlay 'face) 'hywiki--word-face)
@@ -1602,11 +1627,11 @@ comparison with expected overlays stable."
 
 (defun hywiki-tests--word-at ()
   "Return potential HyWikiWord and optional #section:Lnum:Cnum at point or nil.
-When `hywiki-tests--with-face-test' is non-nil the HyWikiWord must be
-highlighted to be returned.  When it is highlighted, the range of the
-highlighting and the range of the HyWikiWord is, as a side effect,
-checked for consistency.  When a HyWikiWord is not found `thing-at-point'
-is checked for consistency that it is not highlighted."
+  When `hywiki-tests--with-face-test' is non-nil the HyWikiWord must be
+  highlighted to be returned.  When it is highlighted, the range of the
+  highlighting and the range of the HyWikiWord is, as a side effect,
+  checked for consistency.  When a HyWikiWord is not found `thing-at-point'
+  is checked for consistency that it is not highlighted."
   (let* ((range (hywiki-referent-exists-p :range))
          (wikiword (car range)))
     (if wikiword
@@ -1625,8 +1650,8 @@ is checked for consistency that it is not highlighted."
 
 (defun hywiki-tests--verify-hywiki-word (step expected)
   "Verify that `hywiki-word-at' returns t if a wikiword is EXPECTED.
-If EXPECTED is a string, also verify that the wikiword matches the
-string."
+  If EXPECTED is a string, also verify that the wikiword matches the
+  string."
   (ert-info ((format (concat "buffer name = \"%s\"\n"
 			     "major-mode = %s\n"
 			     "(hywiki-active-in-current-buffer-p) = %s\n"
@@ -1655,15 +1680,15 @@ string."
 
 (defun hywiki-tests--run-test-case (test-case)
   "Run the TEST-CASE from point.
-Each test case consists of cons cells with an operation and the
-expected state of the highlighted WikiWord reference being
-constructed.  Operations are either a string to be inserted, a
-number of chars to be deleted or a symbol p<number> for where to
-move point.  The expected state is either nil for not a wikiword
-or non-nil for a wikiword.  The state is checked after all chars
-of the string are inserted.  If equal to a string, it is checked
-for match with the wikiword.  Movement of point is relative to
-point when the function is called."
+  Each test case consists of cons cells with an operation and the
+  expected state of the highlighted WikiWord reference being
+  constructed.  Operations are either a string to be inserted, a
+  number of chars to be deleted or a symbol p<number> for where to
+  move point.  The expected state is either nil for not a wikiword
+  or non-nil for a wikiword.  The state is checked after all chars
+  of the string are inserted.  If equal to a string, it is checked
+  for match with the wikiword.  Movement of point is relative to
+  point when the function is called."
   (let ((origin (point)))
     (ert-info ((format "Test case => '%s'" test-case))
       (dolist (steps test-case)
@@ -1723,8 +1748,8 @@ point when the function is called."
 
 (ert-deftest hywiki-tests--wikiword-step-check-verification ()
   "Run the step check to verify WikiWord is identified under change.
-Performs each operation from the step check and verifies if the
-resulting state at point is a WikiWord or not."
+  Performs each operation from the step check and verifies if the
+  resulting state at point is a WikiWord or not."
   (hywiki-tests--preserve-hywiki-mode
     (let* ((wikiHiHo (cdr (hywiki-add-page "HiHo")))
            (wikiHiho (cdr (hywiki-add-page "Hiho")))
@@ -1740,8 +1765,8 @@ resulting state at point is a WikiWord or not."
 
 (ert-deftest hywiki-tests--wikiword-step-check-verification-with-faces ()
   "Run the step check to verify WikiWord is identified under change.
-Perform each operation from the step check and verify whether there
-is a WikiWord at point or not."
+  Perform each operation from the step check and verify whether there
+  is a WikiWord at point or not."
   (hywiki-tests--preserve-hywiki-mode
     (let* ((wikiHiHo (cdr (hywiki-add-page "HiHo")))
            (wikiHiho (cdr (hywiki-add-page "Hiho")))
@@ -1755,13 +1780,13 @@ is a WikiWord at point or not."
         (hy-delete-files-and-buffers wiki-page-list)))))
 
 (defconst hywiki-tests--lorem-ipsum "\
-Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse
-aliquet diam euismod turpis ultricies, et porta sem blandit. Sed vitae."
+  Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse
+  aliquet diam euismod turpis ultricies, et porta sem blandit. Sed vitae."
   "Bulk text for in the middle of text tests.")
 
 (ert-deftest hywiki-tests--wikiword-step-check-verification-with-surrounding-text ()
   "Run the step check to verify WikiWord is identified under change.
-Insert test in the middle of other text."
+  Insert test in the middle of other text."
   (hywiki-tests--preserve-hywiki-mode
     (let* ((wikiHiHo (cdr (hywiki-add-page "HiHo")))
            (wikiHiho (cdr (hywiki-add-page "Hiho")))
@@ -1796,14 +1821,14 @@ Insert test in the middle of other text."
 
 (ert-deftest hywiki-tests--wikiword-step-check-edit-wikiword-in-emacs-lisp-mode ()
   "Run the step check to verify WikiWord is identified under change in a docstring.
-A WikiWord is completed, then last char is deleted and reinserted.  The
-face is verified during the change."
+  A WikiWord is completed, then last char is deleted and reinserted.  The
+  face is verified during the change."
   (hywiki-tests--preserve-hywiki-mode
     (emacs-lisp-mode)
     (hywiki-tests--insert "\
-(defun func ()
-  \"WikiWor\"
-")
+  (defun func ()
+    \"WikiWor\"
+    ")
     ;; Set point after WikiWor
     (goto-char 1)
     (should (search-forward "WikiWor"))
@@ -1823,35 +1848,35 @@ face is verified during the change."
                    "<WikiWord>" "[WikiWord AnotherWord]"
                    ))
 	(erase-buffer)
-        (hywiki-tests--insert (setq str (format ";; %s" v)))
-        (hywiki-tests--command-execute #'newline 1 'interactive)
-        (goto-char 9)
-	(ert-info ((format "str = \"%s\"" str))
-          (should (string= "WikiWord" (hywiki-tests--word-at))))
+        (hywiki-tests--insert (setq str (format " ;; %s" v)))
+    (hywiki-tests--command-execute #'newline 1 'interactive)
+    (goto-char 9)
+    (ert-info ((format "str = \"%s\"" str))
+      (should (string= "WikiWord" (hywiki-tests--word-at))))
 
-	(erase-buffer)
-        (hywiki-tests--insert (setq str (format "(setq var \"%s\")" v)))
-        (hywiki-tests--command-execute #'newline 1 'interactive)
-        (goto-char 16)
-	(ert-info ((format "str = \"%s\"" str))
-          (should (string= "WikiWord" (hywiki-tests--word-at)))))
+    (erase-buffer)
+    (hywiki-tests--insert (setq str (format "(setq var \"%s\")" v)))
+    (hywiki-tests--command-execute #'newline 1 'interactive)
+    (goto-char 16)
+    (ert-info ((format "str = \"%s\"" str))
+      (should (string= "WikiWord" (hywiki-tests--word-at)))))
 
-      ;; Does not highlight as a WikiWord
-      (dolist (v '("WikiWord#" "WikiWord# " "[[WikiWord]]" "<<WikiWord>>"
-		   "{[[WikiWord]]}" "([[WikiWord]])"))
-	(erase-buffer)
-        (hywiki-tests--insert (setq str (format ";; %s" v)))
-        (hywiki-tests--command-execute #'newline 1 'interactive)
-        (goto-char 9)
-	(ert-info ((format "str = \"%s\"" str))
-          (should-not (hywiki-tests--word-at)))
+  ;; Does not highlight as a WikiWord
+  (dolist (v '("WikiWord#" "WikiWord# " "[[WikiWord]]" "<<WikiWord>>"
+	       "{[[WikiWord]]}" "([[WikiWord]])"))
+    (erase-buffer)
+    (hywiki-tests--insert (setq str (format ";; %s" v)))
+    (hywiki-tests--command-execute #'newline 1 'interactive)
+    (goto-char 9)
+    (ert-info ((format "str = \"%s\"" str))
+      (should-not (hywiki-tests--word-at)))
 
-	(erase-buffer)
-        (hywiki-tests--insert (setq str (format  "(setq var \"%s\")" v)))
-        (hywiki-tests--command-execute #'newline 1 'interactive)
-        (goto-char 16)
-	(ert-info ((format "str = \"%s\"" str))
-          (should-not (hywiki-tests--word-at)))))))
+    (erase-buffer)
+    (hywiki-tests--insert (setq str (format  "(setq var \"%s\")" v)))
+    (hywiki-tests--command-execute #'newline 1 'interactive)
+    (goto-char 16)
+    (ert-info ((format "str = \"%s\"" str))
+      (should-not (hywiki-tests--word-at)))))))
 
 (ert-deftest hywiki-tests--wikiword-identified-in-strings-in-emacs-lisp-mode ()
   "Verify WikiWord is identified when in strings in `emacs-lisp-mode'."

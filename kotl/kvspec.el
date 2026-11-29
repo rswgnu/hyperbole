@@ -3,7 +3,7 @@
 ;; Author:       Bob Weiner
 ;;
 ;; Orig-Date:    21-Oct-95 at 15:17:07
-;; Last-Mod:     24-Oct-26 at 10:03:26 by Bob Weiner
+;; Last-Mod:     23-Nov-26 at 21:05:23 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -187,7 +187,7 @@ ${hyperb:dir}/kotl/EXAMPLE.kotl#3b19c=042 for details on valid view specs."
 	 (unless (string-match "e" view-spec)
 	   ;; Force 'e' elide view spec if not there.
 	   (setq view-spec
-		 (if (string-match "\\([abcd]+\\)" view-spec)
+		 (if (string-match "\\([abcd]+[0-9]*\\)" view-spec)
 		     (replace-match "\\1e" t nil view-spec)
 		   (concat "e" view-spec))))
          (unless (equal kvspec:current view-spec)

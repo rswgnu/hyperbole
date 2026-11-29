@@ -2821,7 +2821,7 @@ If key is pressed:
 	     ;; Wrap the table cell or region
 	     (org-table-wrap-region current-prefix-arg))
 	    (t ;; Within a cell line (not at the end of line).
-             (when (fboundp kotl-mode:action-key-default-function)
+             (when (functionp kotl-mode:action-key-default-function)
 	       (funcall kotl-mode:action-key-default-function))))
     (kotl-mode:to-valid-position)))
 

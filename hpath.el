@@ -3,7 +3,7 @@
 ;; Author:       Bob Weiner
 ;;
 ;; Orig-Date:     1-Nov-91 at 00:44:23
-;; Last-Mod:     20-Nov-26 at 12:44:47 by Bob Weiner
+;; Last-Mod:     28-Nov-26 at 02:39:14 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -2111,7 +2111,9 @@ Other paths are simply expanded.  Non-path arguments are returned unchanged."
     (mapcar (lambda (arg)
 	      (hpath:relative-to arg (if (stringp loc)
 					 (file-name-directory loc)
-				       (buffer-local-value 'default-directory loc))))
+				       (buffer-local-value 'default-directory
+                                                           (or loc
+                                                               (current-buffer))))))
 	    arg-list)))
 
 (defun hpath:relative-to (path &optional default-dir)

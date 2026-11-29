@@ -3,7 +3,7 @@
 ;; Author:       Bob Weiner
 ;;
 ;; Orig-Date:    21-Apr-24 at 22:41:13
-;; Last-Mod:     20-Nov-26 at 10:38:53 by Bob Weiner
+;; Last-Mod:     29-Nov-26 at 09:43:07 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -639,56 +639,60 @@ Non-nil is the default."
 Markers are stored into `hywiki--buttonize-start' and `hywiki--buttonize-end'.
 HyWikiWords are stored only outside of `hywiki-non-hook-context-p' contexts.
 This is triggered by `pre-command-hook' for non-character commands,
-including deletion commands and those in `hywiki-non-character-commands'."
-  (unless (hywiki-ignore-command-hooks-p)
-    ;; (when ert--running-tests
-    ;;  (message "Running pre-command-hook..."))
-    (setq hywiki--buffer-modified-tick (buffer-modified-tick)
-	  hywiki--word-pre-command nil)
+including deletion commands and those in `hywiki-non-character-commands'.
 
-    (unless (bound-and-true-p edebug-active)
-      (set-marker hywiki--buttonize-start nil)
-      (set-marker hywiki--buttonize-end nil)
-      (setq hywiki--buttonize-range nil))
+This `pre-command-hook' may run multiple times in one top-level command
+sequence due to `hypb:eval' calls, but `post-command-hook' runs only
+once because it is conditioned on `hywiki--command-executed-flag' being
+t."
+  ;; (when ert--running-tests
+  ;;  (message "Running pre-command-hook..."))
+  (setq hywiki--buffer-modified-tick (buffer-modified-tick)
+	hywiki--word-pre-command nil)
 
-    (when (and (current-idle-time) (hywiki-non-hook-context-p) (hywiki-word-at))
-      ;; Dehighlight any previously highlighted WikiWord at point if
-      ;; it is outside of a valid context.
-      (save-restriction
-	(narrow-to-region (line-beginning-position) (line-end-position 2))
-	(hywiki-maybe-dehighlight-reference)))
+  (unless (bound-and-true-p edebug-active)
+    (set-marker hywiki--buttonize-start nil)
+    (set-marker hywiki--buttonize-end nil)
+    (setq hywiki--buttonize-range nil))
 
-    (if (and (symbolp this-command)
-	     (string-match-p "\\(^\\|-?\\)\\(insert\\|undo\\)\\(-\\|$\\)\\|eval-last-sexp\\|eval-expression\\|read--expression-try-read" (symbol-name this-command)))
-	;; prior to an insertion command
-	(progn
-	  (setq hywiki--start (point)
-		hywiki--end nil)
+  (when (and (current-idle-time) (hywiki-non-hook-context-p) (hywiki-word-at))
+    ;; Dehighlight any previously highlighted WikiWord at point if
+    ;; it is outside of a valid context.
+    (save-restriction
+      (narrow-to-region (line-beginning-position) (line-end-position 2))
+      (hywiki-maybe-dehighlight-reference)))
+
+  (if (and (symbolp this-command)
+	   (string-match-p "\\(^\\|-?\\)\\(insert\\|undo\\)\\(-\\|$\\)\\|eval-last-sexp\\|eval-expression\\|read--expression-try-read" (symbol-name this-command)))
+      ;; prior to an insertion command
+      (progn
+	(setq hywiki--start (point)
+	      hywiki--end nil)
+	;; Use these to store any range of a delimited HyWikiWord#section
+	(set-marker hywiki--buttonize-start nil)
+	(set-marker hywiki--buttonize-end nil)
+	hywiki--start)
+    (unless (hywiki-non-hook-context-p)
+      ;; Record the WikiWord from any WikiWord ref that point is on
+      (setq hywiki--word-pre-command (hywiki-get-singular-wikiword
+				      (hywiki-word-at)))
+      (when (or (memq this-command hywiki-non-character-commands)
+		(and (symbolp this-command)
+		     (string-match-p "^\\(org-\\)?\\(delete-\\|kill-\\)\\|\\(-delete\\|-kill\\)\\(-\\|$\\)" (symbol-name this-command))))
+	;; Test if at delimiters surrounding a single WikiWord reference
+	;; and if so, record those for use by post hooks.
+	(cl-destructuring-bind (start end)
+	    ;; Get delimited region only if before or after delimiters,
+	    ;; else return (nil nil).
+	    (setq hywiki--buttonize-range
+                  ;; includes delimiters
+		  (or (cdr hywiki--range) (hywiki-at-range-delimiter)))
+	  (setq hywiki--start (point))
 	  ;; Use these to store any range of a delimited HyWikiWord#section
-	  (set-marker hywiki--buttonize-start nil)
-	  (set-marker hywiki--buttonize-end nil)
-	  hywiki--start)
-      (unless (hywiki-non-hook-context-p)
-	;; Record the WikiWord from any WikiWord ref that point is on
-	(setq hywiki--word-pre-command (hywiki-get-singular-wikiword
-					(hywiki-word-at)))
-	(when (or (memq this-command hywiki-non-character-commands)
-		  (and (symbolp this-command)
-		       (string-match-p "^\\(org-\\)?\\(delete-\\|kill-\\)\\|\\(-delete\\|-kill\\)\\(-\\|$\\)" (symbol-name this-command))))
-	  ;; Test if at delimiters surrounding a single WikiWord reference
-	  ;; and if so, record those for use by post hooks.
-	  (cl-destructuring-bind (start end)
-	      ;; Get delimited region only if before or after delimiters,
-	      ;; else return (nil nil).
-	      (setq hywiki--buttonize-range
-                    ;; includes delimiters
-		    (or (cdr hywiki--range) (hywiki-at-range-delimiter)))
-	    (setq hywiki--start (point))
-	    ;; Use these to store any range of a delimited HyWikiWord#section
-	    (set-marker hywiki--buttonize-start start)
-	    (set-marker hywiki--buttonize-end end)
-	    start))))
-    (setq hywiki--command-executed-flag t)))
+	  (set-marker hywiki--buttonize-start start)
+	  (set-marker hywiki--buttonize-end end)
+	  start))))
+  (setq hywiki--command-executed-flag t))
 
 (defun hywiki-word-highlight-post-self-insert ()
   "Turn any HyWikiWords around point into highlighted Hyperbole buttons.
@@ -770,7 +774,8 @@ deletion commands and those in `hywiki-non-character-commands'."
           ((and (symbolp this-command)
 		(string-match-p "\\(^\\|-?\\)\\(capitalize\\|downcase\\|upcase\\)\\(-\\|$\\)"
 				(symbol-name this-command)))
-           (hywiki--maybe-rehighlight-at-point))
+           (save-excursion
+             (hywiki--maybe-rehighlight-at-point)))
 	  ((when (or (memq this-command hywiki-non-character-commands)
 		     (and (symbolp this-command)
 			  (string-match-p "^\\(org-\\)?\\(delete-\\|kill-\\)\\|\\(-delete\\|-kill\\|eval-last-sexp\\|eval-expression\\)\\(-\\|$\\)\\|^\\(hkey-either\\|action-key\\|assist-key\\)" (symbol-name this-command))))
@@ -1412,7 +1417,7 @@ calling this function."
   (hywiki-add-referent wikiword (cons 'find #'hywiki-word-grep)))
 
 (defun hywiki-display-find (wikiword func)
-  (if (fboundp func)
+  (if (functionp func)
       (actype:act func wikiword)
     (error "(hywiki-display-find): Unbound referent function, '%s'" func)))
 
@@ -1440,7 +1445,8 @@ calling this function."
   "Add/edit TERM as a HyWiki glossary entry with a definition."
   (let ((glossary (hywiki-get-glossary-file))
         (hyrolo-date-format "")) ;; don't add a date
-    (if (= 1 (hyrolo-grep (hywiki-get-term-variant-regexp term)
+    (if (= 1 (hyrolo-grep (format "^\\*+[ \t]+%s[ \t]*$"
+                                  (hywiki-get-term-variant-regexp term))
                           1 glossary nil t t))
         ;; Edit the existing entry; ensures use the exact term variant
         ;; matched
@@ -1449,7 +1455,7 @@ calling this function."
                ;; Skip past file header
                (hyrolo-to-next-entry)
                (hyrolo-edit-entry))
-      ;; add a new definition entry using the original term, not any
+      ;; Add a new definition entry using the original term, not any
       ;; wikiword transformed version
       (hyrolo-add term glossary)))
   ;; Connect wikiword version of term to the glossary definition
@@ -1594,8 +1600,14 @@ Use `hywiki-get-referent' to determine whether WIKIWORD exists prior to
 calling this function."
   (interactive (list (or (hywiki-word-at)
 			 (hywiki-word-read-new "Add/Edit HyWikiWord: "))))
+  ;; Require only if the package has already been installed
   (hypb:require-package 'org-roam)
-  (let ((node-title (org-roam-node-title (org-roam-node-read))))
+  ;; The `funcall' in next line and single quote in front of
+  ;; `org-roam-node-title' prevent the byte-compiler from inlining the
+  ;; expression which when the `org-roam' package has not been installed
+  ;; can trigger an undefined 'cl-struct-org-roam-node-tags' symbol.
+  ;; -- RSW, 2026-11-28
+  (let ((node-title (funcall 'org-roam-node-title (org-roam-node-read))))
     (hywiki-add-referent wikiword (cons 'org-roam-node node-title))))
 
 (defun hywiki-display-org-roam-node (_wikiword referent)
@@ -1814,6 +1826,7 @@ save and potentially set `hywiki--directory-mod-time' and
       (error "(hywiki-cache-save): Non-writable Environment directory, \"%s\"" dir)))
   (save-excursion
     (let ((output-buffer (hywiki-cache-edit save-file))
+          (mod-time (hywiki-directory-set-mod-time))
           marker
           standard-output)
       (with-current-buffer output-buffer
@@ -1825,17 +1838,20 @@ save and potentially set `hywiki--directory-mod-time' and
                    (set-marker-insertion-type standard-output t)
 	           (erase-buffer)
 	           (princ ";; -*- mode:lisp-data; coding: utf-8-emacs; -*-\n")
-
-                   ;; Save these next two values only as comments for reference.
-                   ;; Otherwise, they would improperly override the current values.
-                   ;; -- RSW 2026-10-19
                    (terpri)
+                   ;; Save these next two values only as comments for
+                   ;; reference.  Otherwise, they would improperly
+                   ;; override the current values.  -- RSW 2026-10-19
 	           (princ (format ";; hyperb:version: %S\n" hyperb:version))
 	           (princ (format ";; hywiki-directory: %S\n" hywiki-directory))
+                   ;; Save time timestamp in universal time format: "2026-11-22T16:48:42Z"
+                   (princ (format ";; hywiki dir mod timestamp: %S\n"
+                                  (format-time-string "%Y-%m-%dT%H:%M:%SZ" mod-time t)))
 
-	           ;; Save last `hywiki-directory' mod time and checksum, nil if none.
-	           (princ (format "\n(setq\nhywiki--directory-mod-time '%S\n"
-                                  (hywiki-directory-set-mod-time)))
+	           ;; Save last `hywiki-directory' mod time and
+	           ;; checksum, nil if none.
+	           (princ (format "\n(setq\nhywiki--directory-mod-time %S\n"
+                                  mod-time))
 
 	           (princ (format "\nhywiki--directory-checksum %S\n"
 		                  (hywiki-directory-set-checksum)))
@@ -1844,7 +1860,10 @@ save and potentially set `hywiki--directory-mod-time' and
 	           (hash-prin1 (hywiki-get-referent-hasht) nil t)
 	           (princ ")\n")
 
-	           (hypb:save-buffer-silently))
+	           (hypb:save-buffer-silently)
+                   ;; mod time is per second accuracy; set dir mod time
+                   ;; again here in case has crossed to the next second
+                   (hywiki-directory-set-mod-time))
           (set-marker marker nil)
 	  (if (buffer-modified-p)
 	      (error "(hywiki-cache-save): HyWiki cache file failed to save: \"%s\"" save-file)
@@ -2938,7 +2957,11 @@ regexps of wikiwords, if the hash table is out-of-date."
       ;; This may have been called after a HyWiki page is deleted.
       ;; References to it may be highlighted in any frame, so need to
       ;; walk across all frames here, rehighlighting HyWikiWords.
-      (hywiki-maybe-highlight-wikiwords-in-frame t t))))
+      ;; But skip if in the middle of a `hywiki-cache-save' since the
+      ;; next line calls `sit-for' which can do a 'throw' that leaves
+      ;; the `hywiki-cache-save' incomplete.
+      (unless (hyperb:stack-frame '(hywiki-cache-save))
+        (hywiki-maybe-highlight-wikiwords-in-frame t t)))))
 
 (defun hywiki-get-reference-range (reference)
   "Return a (start . end) cons cell from a highlighted HyWikiWord REFERENCE."
@@ -3011,6 +3034,11 @@ If deleted, update HyWikiWord highlighting across all frames."
     (when (hywiki-directory-modified-p)
       ;; Rebuild lookup tables if any HyWiki page name has changed
       (hywiki-get-referent-hasht)
+      ;; If just deleted the last HyWikiWord, ensure all its references
+      ;; are dehighlighted because `hywiki-get-referent-hasht' will not
+      ;; do it
+      (when (hash-empty-p hywiki--referent-hasht)
+        (hywiki-maybe-highlight-wikiwords-in-frame t t))
       t)
     nil))
 
@@ -3776,7 +3804,8 @@ Use `hywiki-word-face' to highlight."
          ;; during the cache read so that any changes are discarded.
 	 (hywiki-loaded-flag (when cache-buffer
                                (let ((hyperb:version hyperb:version)
-                                     (hywiki-directory hywiki-directory))
+                                     (hywiki-directory hywiki-directory)
+                                     settings)
 			         (with-current-buffer cache-buffer
 				   (widen)
 				   (goto-char (point-min))
@@ -3784,8 +3813,16 @@ Use `hywiki-word-face' to highlight."
 				   (when (re-search-forward "^(" nil t)
 				     (goto-char (1- (point)))
 				     (condition-case ()
-				         (progn (eval (read (buffer-string)))
-					        t)
+				         (progn
+                                           (setq settings (read (buffer-string)))
+                                           (if (and (listp settings)
+                                                    (eq 'setq (car settings)))
+                                               (progn (eval settings)
+					              t)
+                                             ;; Cache file has been modified
+                                             ;; or corrupted, ignore it and
+                                             ;; rebuild from scratch
+                                             nil))
 				       (error nil))))))))
     (if (and hywiki-loaded-flag (not (hywiki-directory-modified-p)))
 	;; Rebuild from loaded data
@@ -3908,8 +3945,9 @@ Do not convert the index file."
   (require 'org-element)
   (when (and (derived-mode-p 'org-mode)
              (not (string= (hywiki--sitemap-file) (buffer-file-name))))
-    (hywiki-references-to-org-links)
-    (hywiki-org-maybe-add-title)))
+    (let ((hywiki-mode :pages))
+      (hywiki-references-to-org-links)
+      (hywiki-org-maybe-add-title))))
 
 (defun hywiki-org-get-heading-match-regexp (title)
   "Return a regexp that matches to the TITLE and start of an Org heading."
@@ -4875,6 +4913,9 @@ occurs with one of these hooks, the problematic hook is removed."
 
 (defun hywiki-word-highlight-in-buffers (buffers)
   "Auto-highlight HyWikiWords in BUFFERS."
+  ;; Rebuild lookup tables if any HyWiki page name has changed prior to
+  ;; any WikiWord highlighting below
+  (hywiki-get-referent-hasht)
   (dolist (buf buffers)
     (with-current-buffer buf
       (hywiki-word-add-completion-at-point)
@@ -4885,8 +4926,6 @@ occurs with one of these hooks, the problematic hook is removed."
       ;; long-running font-locking
       (sit-for 0)
       (hywiki-maybe-highlight-references nil nil t)))
-  ;; Rebuild lookup tables if any HyWiki page name has changed
-  (hywiki-get-referent-hasht)
   (hywiki-maybe-directory-updated))
 
 (defun hywiki-word-add-completion-at-point ()

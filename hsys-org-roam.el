@@ -54,7 +54,7 @@ Actual grep function used is given by the variable,
   (interactive)
   (hypb:require-package 'consult-org-roam)
   (let ((grep-func (when (and (boundp 'consult-org-roam-grep-func)
-			      (fboundp consult-org-roam-grep-func))
+			      (functionp consult-org-roam-grep-func))
 		     consult-org-roam-grep-func)))
     (if grep-func
 	(funcall grep-func org-roam-directory)

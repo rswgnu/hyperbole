@@ -71,7 +71,15 @@
             cell, i.e. a new cell immediately prior to the current cell at
             the same level; same as {M--1 C-j}.
             
-            {C-u C-c ; p} adds the cell as the sibling of the current cell's
+            {C-u C-c ; p} add the cell as the first child of the current
+            cell's parent.
+            
+            {M-x kotl-mode:add-after-parent RET} adds a cell as the
+            successor sibling of the current cell's parent.  If on the first
+            level of the outline (parent is the hidden root cell 0), insert
+            cells at the start of the outline.  A prefix argument adds that
+            number of cells.  {M-x kotl-mode:add-before-parent RET} works
+            similarly but adds any cells as predecessor siblings of the
             parent.
 
        3b5. Cell and Tree Deletion: {C-c C-k} kills the current cell and its
