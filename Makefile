@@ -3,7 +3,7 @@
 # Author:       Bob Weiner
 #
 # Orig-Date:    15-Jun-94 at 03:42:38
-# Last-Mod:     29-Nov-26 at 17:24:33 by Bob Weiner
+# Last-Mod:     29-Nov-26 at 17:39:03 by Bob Weiner
 #
 # Copyright (C) 1994-2026  Free Software Foundation, Inc.
 # See the file HY-COPY for license information.
@@ -448,6 +448,11 @@ clean:
 .PHONY: version
 version:
 	@echo ""
+	@if ! fgrep $(HYPB_VERSION) HY-NEWS.org 2>&1 >> /dev/null; then \
+	  echo "There is no news section for $(HYPB_VERSION) in HY-NEWS.org. Please add it!"; \
+	  echo ""; \
+	  exit 1; \
+	fi
 	@fgrep -L $(HYPB_VERSION) Makefile HY-ABOUT HY-NEWS.org README.in.md hversion.el man/hyperbole.texi > WRONG-VERSIONS
 	@# If any file(s) have wrong version number, print them and exit with code 1
 	@if [ -s WRONG-VERSIONS ]; then \
@@ -567,6 +572,36 @@ git-tag-release: sync-repos
 	git push origin hyperbole-$(HYPB_VERSION)
 	git push github_origin hyperbole-$(HYPB_VERSION)
 	@echo "Hyperbole $(HYPB_VERSION) is tagged as hyperbole-$(HYPB_VERSION)."
+
+define RELEASE_PRE_CHECK
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!! Have you remembered to do all of this ???                           !!!
+!!!                                                                     !!!
+!!! M-x hypb-release-update-version                                     !!!
+!!! make doc                                                            !!!
+!!! make version                                                        !!!
+!!! make pkg        => !!! Eyeball that it looks right !!!              !!!
+!!! -- Done all other preparations you can think of that is left        !!!
+!!!    relevant for this release?                                       !!!
+!!!                                                                     !!!
+!!! (AND FINALLY, MOST IMPORTANT)                                       !!!
+!!! Committed, pushed and merged all above updates to github_master ??? !!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+endef
+export RELEASE_PRE_CHECK
+
+.PHONY: release-pre-check
+release-pre-check:
+	@printf '%s\n' "$$RELEASE_PRE_CHECK"
+	$(call confirm,All preparations done?,YES)
+
+.PHONY: release
+release:
+	$(MAKE) release-pre-check
+	$(MAKE) release-pre
+	$(call confirm,...Wait for PR to be built and approved. Ready?,YES)
+	gh pr merge --squash
+	$(MAKE) release-post
 
 .PHONY: sync-repos
 sync-repos:
