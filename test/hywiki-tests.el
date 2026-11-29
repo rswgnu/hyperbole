@@ -3,7 +3,7 @@
 ;; Author:       Mats Lidell
 ;;
 ;; Orig-Date:    18-May-24 at 23:59:48
-;; Last-Mod:     28-Nov-26 at 13:01:38 by Bob Weiner
+;; Last-Mod:     29-Nov-26 at 01:12:47 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -1478,6 +1478,7 @@ Note special meaning of `hywiki-allow-plurals-flag'."
 
 (ert-deftest hywiki-tests--save-referent-info-index-use-menu ()
   "Verify saving and loading a referent info index works using Hyperbole's menu."
+  (skip-unless (not noninteractive))
   (hywiki-tests--referent-test
     (progn
       (sit-for 0.2)
@@ -1493,7 +1494,8 @@ Note special meaning of `hywiki-allow-plurals-flag'."
               (should (equal (file-name-nondirectory Info-current-file)
                              "emacs"))
               (should (equal Info-current-node "Files")))
-          (kill-buffer "*info*"))))))
+          (when (get-buffer "*info*")
+            (kill-buffer "*info*")))))))
 
 ;; Info node
 (ert-deftest hywiki-tests--save-referent-info-node ()
@@ -1508,6 +1510,7 @@ Note special meaning of `hywiki-allow-plurals-flag'."
 
 (ert-deftest hywiki-tests--save-referent-info-node-use-menu ()
   "Verify saving and loading a referent info node works using Hyperbole's menu."
+  (skip-unless (not noninteractive))
   (hywiki-tests--referent-test
     (progn
       (sit-for 0.2)
@@ -1517,7 +1520,8 @@ Note special meaning of `hywiki-allow-plurals-flag'."
 	  (hy-test-helpers:with-current-buffer (current-buffer)
             (should (hact 'kbd-key "C-u C-h hhc WikiReferent RET n (emacs) RET"))
             (hy-test-helpers:consume-input-events))
-        (kill-buffer "*info*")))))
+        (when (get-buffer "*info*")
+          (kill-buffer "*info*"))))))
 
 ;; Path link
 (ert-deftest hywiki-tests--save-referent-path-link ()
