@@ -1,5 +1,12 @@
 2026-11-29  Bob Weiner  <rsw@gnu.org>
 
+* HY-NEWS.org (9.3.3): Add release notes.
+
+* Makefile (Commentary): Number release steps.
+
+* test/hywiki-tests.el (hywiki-tests--save-referent-keyseries-use-menu):
+    Uncomment test.
+
 * hywiki.el (hywiki-cache-save): Mod time is per second accuracy; set
     dir mod time again here in case has crossed to the next second
 
@@ -190,6 +197,7 @@
     the prior tree has a sibling or not which in larger outlines
     could generate wrong html.  Fixes balance of open and close
     <ul> and <li> html tags.
+
 2026-11-22  Mats Lidell  <matsl@gnu.org>
 
 * test/kotl-mode-tests.el: Use prefix kotl-mode-tests.
