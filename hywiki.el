@@ -3,7 +3,7 @@
 ;; Author:       Bob Weiner
 ;;
 ;; Orig-Date:    21-Apr-24 at 22:41:13
-;; Last-Mod:     28-Nov-26 at 16:09:55 by Bob Weiner
+;; Last-Mod:     29-Nov-26 at 09:43:07 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -1860,7 +1860,10 @@ save and potentially set `hywiki--directory-mod-time' and
 	           (hash-prin1 (hywiki-get-referent-hasht) nil t)
 	           (princ ")\n")
 
-	           (hypb:save-buffer-silently))
+	           (hypb:save-buffer-silently)
+                   ;; mod time is per second accuracy; set dir mod time
+                   ;; again here in case has crossed to the next second
+                   (hywiki-directory-set-mod-time))
           (set-marker marker nil)
 	  (if (buffer-modified-p)
 	      (error "(hywiki-cache-save): HyWiki cache file failed to save: \"%s\"" save-file)

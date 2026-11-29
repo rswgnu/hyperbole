@@ -1,10 +1,19 @@
 2026-11-29  Bob Weiner  <rsw@gnu.org>
 
+* hywiki.el (hywiki-cache-save): Mod time is per second accuracy; set
+    dir mod time again here in case has crossed to the next second
+
 * test/hywiki-tests.el (hywiki-tests--save-referent-info-index-use-menu,
                         hywiki-tests--save-referent-info-node-use-menu):
     Skip these tests when in batch mode because they try to read from
     stdin which is /dev/null.  Also, delete the *info* buffer only when
     it is found.
+                       (hywiki-tests--get-page-list-for-new-wiki-directory-after-added-referent):
+                       (hywiki-tests--add-referent): Fix to make
+    referent a 'path-link' type since the previous 'page' does not allow
+    for a full-path argument.
+                       (hywiki-tests--insert-by-char): Fix failures due
+    to any 'unread-command-events' queued prior to test start.
 
 2026-11-28  Bob Weiner  <rsw@gnu.org>
 

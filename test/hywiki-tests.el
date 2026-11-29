@@ -3,7 +3,7 @@
 ;; Author:       Mats Lidell
 ;;
 ;; Orig-Date:    18-May-24 at 23:59:48
-;; Last-Mod:     29-Nov-26 at 01:12:47 by Bob Weiner
+;; Last-Mod:     29-Nov-26 at 09:51:36 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -216,6 +216,10 @@ Assume no nesting of braces, nor any quoting of braces."
 (defun hywiki-tests--insert-by-char (str)
   "Interactively insert the characters from STR."
   (interactive "sInsert string: ")
+  ;; Remove any possible stray commands before running insert char tests.
+  ;; For example, {C-SPC} runs `set-mark-command', activating a region
+  ;; that can alter command flow.
+  (setq unread-command-events nil)
   (mapc (lambda (c)
 	  (setq unread-command-events (nconc unread-command-events
 					     (listify-key-sequence
@@ -757,7 +761,7 @@ Both mod-time and checksum must be changed for a test to return true."
   "Verify `hywiki-get-wikiword-list' is empty for new `hywiki-directory'."
   (defvar hywiki-add-referent-hook)
   (hywiki-tests--preserve-hywiki-mode
-    (let ((referent '(page . "/tmp/a.org"))
+    (let ((referent '(path-link . "/tmp/a.org"))
           (hywiki-add-referent-hook 'test-func))
       (mocklet (((test-func) => t))
         (should (equal referent (hywiki-add-referent "WikiWord" referent))))
@@ -1168,8 +1172,7 @@ Note special meaning of `hywiki-allow-plurals-flag'."
   "Verify `hywiki-add-referent'."
   (defvar hywiki-add-referent-hook)
   (hywiki-tests--preserve-hywiki-mode
-    (let* ((file "/tmp/a.org")
-	   (referent (cons 'page file)))
+    (let* ((referent '(path-link . "/tmp/a.org")))
       (should-not (hywiki-add-referent "notawikiword" referent))
       (should (hywiki-add-referent "WikiWord" referent))
       (should (equal referent (hywiki-get-referent "WikiWord"))))))
