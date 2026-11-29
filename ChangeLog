@@ -107,6 +107,12 @@
       hywiki-tests--save-referent-info-index-use-menu,
       hywiki-tests--save-referent-info-node-use-menu.
 
+* test/hy-test-helpers.el (hy-test-helpers:consume-input-events):
+    Discard any unread command events before exiting and cancel
+    'recursive-edit' timeout.
+    This prevents Hyperbole minibuffer menus from leaving unread events
+    in the input queue.
+
 * man/hyperbole.css - Fix font-size comment to use /* */.
     Fix missing colon and semicolon between margin and padding settings
     so they work properly.

@@ -63,10 +63,16 @@ See also `with-temp-file' and `with-output-to-string'."
        ,elapsed)))
 
 (defun hy-test-helpers:consume-input-events ()
-  "Use `recursive-edit' to consume the events kbd-key generates."
-  (run-with-timer
-   0.5 nil (lambda () (if (> (recursion-depth) 0) (exit-recursive-edit))))
-  (recursive-edit))
+  "Consume `kbd-key' events via `recursive-edit' for up to 0.5 seconds.
+On any error or interrupt, clear the input queue of unread commands."
+  (let ((timeout (run-with-timer
+                  0.5 nil (lambda ()
+                            (when (> (recursion-depth) 0)
+                              (exit-recursive-edit))))))
+    (unwind-protect
+        (recursive-edit)
+      (cancel-timer timeout)
+      (setq unread-command-events nil))))
 
 (defun hy-test-helpers:ensure-link-possible-type (type)
   "At point, ensure `hui:link-possible-types' returns a single TYPE."
