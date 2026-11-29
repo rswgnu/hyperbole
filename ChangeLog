@@ -1,3 +1,7 @@
+2026-11-29  Mats Lidell  <matsl@gnu.org>
+
+* Makefile (version): Check HY-NEWS.org is updated.
+
 2026-11-29  Bob Weiner  <rsw@gnu.org>
 
 * hywiki.el (hywiki-cache-save): Mod time is per second accuracy; set
