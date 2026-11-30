@@ -4,7 +4,7 @@
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <!-- This manual is for GNU Hyperbole
-(Edition 9.3.2, Published October 28, 2026).
+(Edition 9.3.3, Published November 30, 2026).
 
 Copyright © 1989-2026  Free Software Foundation, Inc.
 
@@ -436,8 +436,8 @@ WITHOUT ANY WARRANTY, without even the implied warranty of
 MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</P>
 
 <PRE>
-Edition 9.3.2
-Printed October 28, 2026.
+Edition 9.3.3
+Printed November 30, 2026.
 
   Published by the Free Software Foundation, Inc.
   Author:    Bob Weiner
@@ -786,7 +786,7 @@ dedicated to my lovely wife, Kathy.
 <h2 class="chapter" id="Introduction-1"><span>1 Introduction<a class="copiable-link" href="#Introduction-1"> &para;</a></span></h2>
 
 <p>This edition of the GNU Hyperbole Manual is for use with any version
-9.3.2 or greater of GNU Hyperbole.  Hyperbole runs atop GNU Emacs
+9.3.3 or greater of GNU Hyperbole.  Hyperbole runs atop GNU Emacs
 28 or higher.  It will trigger an error if your Emacs is older.
 </p>
 <p>This chapter summarizes the structure of the rest of the manual,
@@ -2652,12 +2652,12 @@ activate it whenever the need arises.
 <p>Global buttons are managed with the Hyperbole Gbut/ menu accessed with
 <kbd class="kbd">{C-h h g}</kbd>.  The Create item, <kbd class="kbd">{C-h h g c}</kbd>, prompts for a
 global button name, an action type, and the action&rsquo;s associated
-arguments, such as a file to which to link.  It then creates the button.
-To activate the button, use the Act menu item, <kbd class="kbd">{C-h h g a}</kbd>.  Type
-the button&rsquo;s name, press <kbd class="kbd">{<kbd class="key">RET</kbd>}</kbd>, and then Hyperbole prompts
-you for its action type and associated arguments.  <kbd class="kbd">{C-h h g e}</kbd> to
-edit an existing global button.  To remove a button, use the Delete menu
-item, <kbd class="kbd">{C-h h g d}</kbd>; see <a class="pxref" href="#Deletion">Deletion</a>.
+arguments, such as a file to which to link.  It then creates the
+button.  To activate the button, use the Act menu item, <kbd class="kbd">{C-h h g
+a}</kbd>; this prompts with completion for the button&rsquo;s name, and then runs
+its action.  Use <kbd class="kbd">{C-h h g e}</kbd> to edit an existing global button.
+To remove a button, use the Delete menu item, <kbd class="kbd">{C-h h g d}</kbd>;
+see <a class="pxref" href="#Deletion">Deletion</a>.
 </p>
 <a class="index-entry-id" id="index-global-link-creation"></a>
 <a class="index-entry-id" id="index-creating-global-links"></a>
@@ -5726,8 +5726,8 @@ Any words may be used.
 <dd><p>Display Hyperbole manual section on HyWiki.
 </p>
 </dd>
-<dt><a id="index-HyWikiWord-link"></a><span>Link<a class="copiable-link" href="#index-HyWikiWord-link"> &para;</a></span></dt>
-<dd><p>Prompt for and add a link at point to a HyWiki page.
+<dt><a id="index-HyWikiWord-link_002c-insert"></a><span>Link<a class="copiable-link" href="#index-HyWikiWord-link_002c-insert"> &para;</a></span></dt>
+<dd><p>Prompt for and insert a link at point to a HyWiki page.
 </p>
 <a class="index-entry-id" id="index-hywiki_002dmode-5"></a>
 <a class="index-entry-id" id="index-hywiki_002dmode-2"></a>
@@ -5736,17 +5736,17 @@ Any words may be used.
 <dt>ModeSet/</dt>
 <dd><p>Select from three states for the global minor mode, <code class="code">hywiki-mode</code>.
 </p><dl class="table">
-<dt><kbd class="kbd">All-Editable-Buffers</kbd></dt>
-<dd><p>This is the default setting.  Highlight HyWikiWord references within
-HyWiki page buffers only.  The <code class="code">hywiki-mode</code> variable is set to
-&lsquo;<samp class="samp">:pages</samp>&rsquo;.  Programatically, use: <code class="code">(hywiki-mode :pages)</code>.
-</p>
-</dd>
-<dt><a id="index-hypb_003aexclude_002dmajor_002dmodes-1"></a><span><kbd class="kbd">HyWiki-Pages-Only</kbd><a class="copiable-link" href="#index-hypb_003aexclude_002dmajor_002dmodes-1"> &para;</a></span></dt>
+<dt><a id="index-hypb_003aexclude_002dmajor_002dmodes-1"></a><span><kbd class="kbd">All-Editable-Buffers</kbd><a class="copiable-link" href="#index-hypb_003aexclude_002dmajor_002dmodes-1"> &para;</a></span></dt>
 <dd><p>Highlight HyWikiWord references within all editable buffers except
 those with major modes in <code class="code">hypb:exclude-major-modes</code>.  The
 <code class="code">hywiki-mode</code> variable is set to &lsquo;<samp class="samp">:all</samp>&rsquo;.  Programatically,
 use: <code class="code">(hywiki-mode :all)</code>.
+</p>
+</dd>
+<dt><kbd class="kbd">HyWiki-Pages-Only</kbd></dt>
+<dd><p>This is the default setting.  Highlight HyWikiWord references within
+HyWiki page buffers only.  The <code class="code">hywiki-mode</code> variable is set to
+&lsquo;<samp class="samp">:pages</samp>&rsquo;.  Programatically, use: <code class="code">(hywiki-mode :pages)</code>.
 </p>
 </dd>
 <dt><kbd class="kbd">Nowhere</kbd></dt>
@@ -5953,9 +5953,9 @@ following commands from using the often large grid size argument.
 
 
 
-<a class="index-entry-id" id="index-hycontrol_002dwindow_002dgrid_002drepeatedly"></a>
+<a class="index-entry-id" id="index-hycontrol_002dwindows_002dgrid_002drepeatedly"></a>
 <p>If you ever need to experiment with different sized window grids, use
-<kbd class="kbd">{M-x hycontrol-window-grid-repeatedly <kbd class="key">RET</kbd>}</kbd>.  It will
+<kbd class="kbd">{M-x hycontrol-windows-grid-repeatedly <kbd class="key">RET</kbd>}</kbd>.  It will
 repeatedly prompt you for a grid size and then display it.  When you
 are done, simply press <kbd class="kbd">{<kbd class="key">RET</kbd>}</kbd> to exit.
 </p>
@@ -6705,8 +6705,9 @@ current cell, that is, the next cell at the same level as the current
 cell.  If you enter a positive number as a prefix argument, that number
 of cells will be inserted, all at the same level.  <kbd class="kbd">{C-u C-j}</kbd> is
 handled specially.  It adds a single cell as a child of the current cell.
-<kbd class="kbd">{C-c ; a}</kbd> does the same thing.  <kbd class="kbd">{C-c ; p}</kbd> adds the cell as
-the successor of the current cell&rsquo;s parent.
+<kbd class="kbd">{C-c ; a}</kbd> does the same thing.  <kbd class="kbd">{C-c ; p}</kbd> adds a preceding
+sibling to the cell at point.  <kbd class="kbd">{C-u C-c ; p}</kbd> adds a new cell as
+the first child of the current cell&rsquo;s parent.
 </p>
 <a class="index-entry-id" id="index-koutliner_002c-C_002dc-C_002dk"></a>
 <a class="index-entry-id" id="index-koutliner_002c-C_002dc-_003b-k"></a>
@@ -6875,9 +6876,9 @@ cells.
 <p>There are many key bindings for demoting and promoting trees.  The
 easiest to type that works regardless of the setting of
 <code class="code">kotl-mode:tab-flag</code> is <kbd class="kbd">{C-c C-.}</kbd> for demoting the current
-tree and <kbd class="kbd">{C-c C-,}</kbd> for promoting it.  Org-compatible keys
-<kbd class="kbd">{C-c C-&gt;}</kbd> or <kbd class="kbd">{M-&lt;left&gt;}</kbd> and <kbd class="kbd">{C-c C-&lt;}</kbd> or
-<kbd class="kbd">{M-&lt;right&gt;}</kbd> also work.
+tree and <kbd class="kbd">{C-c C-,}</kbd> for promoting it.  Org-compatible keys also
+work: <kbd class="kbd">{C-c C-&gt;}</kbd> or <kbd class="kbd">{M-&lt;right&gt;}</kbd> for demoting and <kbd class="kbd">{C-c
+C-&lt;}</kbd> or <kbd class="kbd">{M-&lt;left&gt;}</kbd> for promoting trees.
 </p>
 <a class="index-entry-id" id="index-koutliner_002c-TAB-1"></a>
 <a class="index-entry-id" id="index-koutliner_002c-Shift_002dTAB"></a>
@@ -8048,8 +8049,8 @@ for searching and maintaining a personal address book.  It looks like
 so.
 </p>
 <div class="example smallexample">
-<pre class="example-preformatted">Rolo&gt;  Add  ConsultFind  Display  Edit  FileFind  Info  Kill  Mail  Order
-       RegexFind  StringFind  TagFind  WordFind  Yank
+<pre class="example-preformatted">Rolo&gt;  Add  ConsultFind  Display  Edit  FileFind  Info  Kill  Link  Mail
+       Order RegexFind  StringFind  TagFind  WordFind  Yank
 </pre></div>
 
 <a class="index-entry-id" id="index-Rolo-menu"></a>
@@ -8069,10 +8070,12 @@ set of commands as the menubar Rolo menu but with more concise labels.
 <a class="index-entry-id" id="index-ConsultFind"></a>
 <a class="index-entry-id" id="index-hyrolo_002dadd"></a>
 <a class="index-entry-id" id="index-hyrolo_002dconsult_002dgrep"></a>
+<a class="index-entry-id" id="index-hyrolo_002dcopy_002dlink"></a>
 <a class="index-entry-id" id="index-hyrolo_002ddisplay_002dmatches"></a>
 <a class="index-entry-id" id="index-hyrolo_002dedit"></a>
 <a class="index-entry-id" id="index-hyrolo_002dfind_002dfile"></a>
 <a class="index-entry-id" id="index-hyrolo_002dkill"></a>
+<a class="index-entry-id" id="index-hyrolo_002dinsert_002dlink"></a>
 <a class="index-entry-id" id="index-hyrolo_002dmail_002dto"></a>
 <a class="index-entry-id" id="index-hyrolo_002dsort"></a>
 <a class="index-entry-id" id="index-hyrolo_002dgrep"></a>
@@ -8090,12 +8093,14 @@ with interactive search pattern narrowing):
 =====================================================================
 Add             hyrolo-add              Add a hyrolo entry
 ConsultFind     hyrolo-consult-grep     Interactive grep matches
+coPy            hyrolo-copy-link        Copy chosen link to kill-ring
 Display         hyrolo-display-matches  Display last matches again
 Edit            hyrolo-edit             Edit an existing hyrolo entry
 FileFind        hyrolo-find-file        Edit a <code class="code">hyrolo-file-list</code> file
 Info            id-info                 Display a hyrolo manual entry
 Kill            hyrolo-kill             Delete a hyrolo entry
-Mail            hyrolo-mail             Mail to an address at point
+Link            hyrolo-insert-link      Insert a link to a HyRolo entry
+Mail            hyrolo-mail-to          Mail to an address at point
 Order           hyrolo-sort             Sort all hyrolo levels
 RegexFind       hyrolo-grep             Find all entries containing
                                           a regular expression
@@ -8110,12 +8115,21 @@ Yank            hyrolo-yank             Insert at point the first
 =====================================================================
 </pre></div></div>
 
-<a class="index-entry-id" id="index-FileFind"></a>
+<a class="index-entry-id" id="index-HyRolo-link_002c-copy"></a>
+<p>The <em class="dfn">coPy</em> menu item prompts for an existing HyRolo entry and
+copies an implicit link to it to the <code class="code">kill-ring</code> and to the
+clipboard, based on the setting of <code class="code">interprogram-cut-function</code>.
+</p>
+<a class="index-entry-id" id="index-HyRolo-edit-files"></a>
 <p>The <em class="dfn">FileFind</em> menu item displays and edits the first file listed in
 <code class="code">hyrolo-file-list</code>, unless given a prefix argument, in which case
 it prompts with completion for the file to edit.
 </p>
-<a class="index-entry-id" id="index-Yank"></a>
+<a class="index-entry-id" id="index-HyRolo-link_002c-insert"></a>
+<p>The <em class="dfn">Link</em> menu item prompts for and inserts at point an implicit
+link to an existing HyRolo entry.
+</p>
+<a class="index-entry-id" id="index-HyRolo-yank"></a>
 <p>The <em class="dfn">Yank</em> menu item inserts at point the first entry found that
 matches the given expression.  With any prefix argument other than
 C-u, the universal argument, the search expression is treated as a
@@ -9226,7 +9240,7 @@ documentation string is required.  The last required form is the
 <a class="index-entry-id" id="index-ibtype-ibut_003alabel_002dset"></a>
 <p>The call to <code class="code">ibut:label-set</code> may contain just the button&rsquo;s label
 argument or the label plus its start and end positions in the buffer,
-if you wnat the button to flash when pressed.
+if you want the button to flash when pressed.
 </p>
 <a class="index-entry-id" id="index-ibtype-hact"></a>
 <p>The <code class="code">hact</code> call, run whenever a button of the type is activated,
@@ -10395,7 +10409,6 @@ the comments therein, though everything will work fine without any
 modifications to the <samp class="file">use-package</samp> file.
 
 <br>
-<div class="example lisp">
 <pre class="verbatim">;;; use-package --- Reference configuration   -*- mode: emacs-lisp; lexical-binding: t; -*-
 
 ;; NOTE: If you use Emacs 28 or earlier, you'll need to install the
@@ -10572,8 +10585,7 @@ modifications to the <samp class="file">use-package</samp> file.
   ;;
   ;; (kotl-mode:action-key-default-function 'kotl-mode:show-or-hide-tree)
   )
-</pre></div>
-<br>
+</pre><br>
 
 </li><li>Restart Emacs to Install, Configure and Activate Hyperbole
 
@@ -11421,12 +11433,6 @@ See the documentation for <code class="code">(kcell:ref-to-id)</code> for valid 
 formats.
 </p>
 </dd>
-<dt><a id="index-kotl_002dmode_003aadd_002dbelow_002dparent"></a><span><code class="code">kotl-mode:add-below-parent  <kbd class="kbd">{C-c ; p}</kbd></code><a class="copiable-link" href="#index-kotl_002dmode_003aadd_002dbelow_002dparent"> &para;</a></span></dt>
-<dd><p>Add a new cell to current kview after current cell&rsquo;s parent.
-If parent is the hidden root cell 0, then add as the first cell of the
-outline.  Otherwise, add it as the next sibling of the parent cell.
-</p>
-</dd>
 <dt><a id="index-kotl_002dmode_003aadd_002dcell"></a><span><code class="code">kotl-mode:add-cell  <kbd class="kbd">{C-j}</kbd></code><a class="copiable-link" href="#index-kotl_002dmode_003aadd_002dcell"> &para;</a></span></dt>
 <dd><p>Add a cell following current cell at optional RELATIVE-LEVEL with CONTENTS string.
 Optional prefix arg RELATIVE-LEVEL means add as sibling if nil or &gt;= 0, as child
@@ -11441,8 +11447,16 @@ used as a repeat count for the number of cells to add.
 <dd><p>Add a new cell to current kview as first child of current cell.
 </p>
 </dd>
-<dt><a id="index-kotl_002dmode_003aadd_002dprior_002dcell"></a><span><code class="code">kotl-mode:add-prior-cell</code><a class="copiable-link" href="#index-kotl_002dmode_003aadd_002dprior_002dcell"> &para;</a></span></dt>
-<dd><p>Add a new cell to current kview as a prior sibling of the current cell.
+<dt><a id="index-kotl_002dmode_003aadd_002dprior_002dcell-_007bC_002dc-_003b-p_007d"></a><span><code class="code">kotl-mode:add-prior-cell</code><a class="copiable-link" href="#index-kotl_002dmode_003aadd_002dprior_002dcell-_007bC_002dc-_003b-p_007d"> &para;</a></span></dt>
+<dd><p>Add prior sibling cells to the current cell.
+</p>
+<p>Optional prefix arg number of CELLS-TO-ADD defaults to 1.  Given a
+single universal arg, <kbd class="kbd">{C-u}</kbd>, for CELLS-TO-ADD, add a single cell
+as the first child of the current cell’s parent.  Always return the
+last cell added.
+</p>
+<p>Add new cells with optional CONTENTS string, attributes in PLIST, a
+property list, and NO-FILL flag to prevent any filling of CONTENTS.
 </p>
 </dd>
 <dt><a id="index-kotl_002dmode_003aappend_002dcell"></a><span><code class="code">kotl-mode:append-cell  <kbd class="kbd">{C-c +}</kbd></code><a class="copiable-link" href="#index-kotl_002dmode_003aappend_002dcell"> &para;</a></span></dt>
@@ -15499,10 +15513,10 @@ Austin, TX, ACM: NY,NY, 1989, pp. 37-42.
 <tr><td class="printindex-index-entry"><a href="#index-hycontrol_002dkeep_002dwindow_002dflag-1">hycontrol-keep-window-flag</a></td><td class="printindex-index-section"><a href="#Smart-Mouse-Drags-outside-a-Window">Smart Mouse Drags outside a Window</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-hycontrol_002dscreen_002doffset_002dalist">hycontrol-screen-offset-alist</a></td><td class="printindex-index-section"><a href="#HyControl">HyControl</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-hycontrol_002dset_002dscreen_002doffsets"><code>hycontrol-set-screen-offsets</code></a></td><td class="printindex-index-section"><a href="#HyControl">HyControl</a></td></tr>
-<tr><td class="printindex-index-entry"><a href="#index-hycontrol_002dwindow_002dgrid_002drepeatedly"><code>hycontrol-window-grid-repeatedly</code></a></td><td class="printindex-index-section"><a href="#HyControl">HyControl</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-hycontrol_002dwindows_002dgrid_002dby_002dbuffer_002dlist"><code>hycontrol-windows-grid-by-buffer-list</code></a></td><td class="printindex-index-section"><a href="#HyControl">HyControl</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-hycontrol_002dwindows_002dgrid_002dby_002dfile_002dlist"><code>hycontrol-windows-grid-by-file-list</code></a></td><td class="printindex-index-section"><a href="#HyControl">HyControl</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-hycontrol_002dwindows_002dgrid_002dby_002dfile_002dpattern"><code>hycontrol-windows-grid-by-file-pattern</code></a></td><td class="printindex-index-section"><a href="#HyControl">HyControl</a></td></tr>
+<tr><td class="printindex-index-entry"><a href="#index-hycontrol_002dwindows_002dgrid_002drepeatedly"><code>hycontrol-windows-grid-repeatedly</code></a></td><td class="printindex-index-section"><a href="#HyControl">HyControl</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-hynote_002ddirectory_002dlist">hynote-directory-list</a></td><td class="printindex-index-section"><a href="#HyNote">HyNote</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-hypb_003aexclude_002dmajor_002dmodes">hypb:exclude-major-modes</a></td><td class="printindex-index-section"><a href="#HyWiki-Mode">HyWiki Mode</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-hypb_003aexclude_002dmajor_002dmodes-1">hypb:exclude-major-modes</a></td><td class="printindex-index-section"><a href="#HyWiki-Menu">HyWiki Menu</a></td></tr>
@@ -15528,6 +15542,7 @@ Austin, TX, ACM: NY,NY, 1989, pp. 37-42.
 <tr><td class="printindex-index-entry"><a href="#index-hyrolo_002dadd_002dhook">hyrolo-add-hook</a></td><td class="printindex-index-section"><a href="#HyRolo-Keys">HyRolo Keys</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-hyrolo_002dadd_002dhook-1">hyrolo-add-hook</a></td><td class="printindex-index-section"><a href="#Hook-Variables">Hook Variables</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-hyrolo_002dconsult_002dgrep"><code>hyrolo-consult-grep</code></a></td><td class="printindex-index-section"><a href="#HyRolo-Menu">HyRolo Menu</a></td></tr>
+<tr><td class="printindex-index-entry"><a href="#index-hyrolo_002dcopy_002dlink"><code>hyrolo-copy-link</code></a></td><td class="printindex-index-section"><a href="#HyRolo-Menu">HyRolo Menu</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-hyrolo_002ddate_002dformat">hyrolo-date-format</a></td><td class="printindex-index-section"><a href="#HyRolo-Concepts">HyRolo Concepts</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-hyrolo_002ddate_002dformat-1">hyrolo-date-format</a></td><td class="printindex-index-section"><a href="#HyRolo-Keys">HyRolo Keys</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-hyrolo_002ddefault_002dfile">hyrolo-default-file</a></td><td class="printindex-index-section"><a href="#HyRolo-Settings">HyRolo Settings</a></td></tr>
@@ -15550,6 +15565,7 @@ Austin, TX, ACM: NY,NY, 1989, pp. 37-42.
 <tr><td class="printindex-index-entry"><a href="#index-hyrolo_002dhdr_002dand_002dentry_002dregexp">hyrolo-hdr-and-entry-regexp</a></td><td class="printindex-index-section"><a href="#HyRolo-Settings">HyRolo Settings</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-hyrolo_002dhdr_002dregexp">hyrolo-hdr-regexp</a></td><td class="printindex-index-section"><a href="#HyRolo-Settings">HyRolo Settings</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-hyrolo_002dhighlight_002dface">hyrolo-highlight-face</a></td><td class="printindex-index-section"><a href="#HyRolo-Settings">HyRolo Settings</a></td></tr>
+<tr><td class="printindex-index-entry"><a href="#index-hyrolo_002dinsert_002dlink"><code>hyrolo-insert-link</code></a></td><td class="printindex-index-section"><a href="#HyRolo-Menu">HyRolo Menu</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-hyrolo_002dkill"><code>hyrolo-kill</code></a></td><td class="printindex-index-section"><a href="#HyRolo-Menu">HyRolo Menu</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-hyrolo_002dkill_002dbuffers_002dafter_002duse">hyrolo-kill-buffers-after-use</a></td><td class="printindex-index-section"><a href="#HyRolo-Settings">HyRolo Settings</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-hyrolo_002dmail_002dto"><code>hyrolo-mail-to</code></a></td><td class="printindex-index-section"><a href="#HyRolo-Menu">HyRolo Menu</a></td></tr>
@@ -15706,10 +15722,9 @@ Austin, TX, ACM: NY,NY, 1989, pp. 37-42.
 <tr><td class="printindex-index-entry"><a href="#index-kotl_002dmode_002dhook">kotl-mode-hook</a></td><td class="printindex-index-section"><a href="#Hook-Variables">Hook Variables</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-kotl_002dmode_003aaction_002dkey_002ddefault_002dfunction">kotl-mode:action-key-default-function</a></td><td class="printindex-index-section"><a href="#Hiding-and-Showing">Hiding and Showing</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-kotl_002dmode_003aaction_002dkey_002ddefault_002dfunction-1">kotl-mode:action-key-default-function</a></td><td class="printindex-index-section"><a href="#Smart-Key-_002d-The-Koutliner">Smart Key - The Koutliner</a></td></tr>
-<tr><td class="printindex-index-entry"><a href="#index-kotl_002dmode_003aadd_002dbelow_002dparent"><code>kotl-mode:add-below-parent</code></a></td><td class="printindex-index-section"><a href="#Koutliner-Keys">Koutliner Keys</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-kotl_002dmode_003aadd_002dcell"><code>kotl-mode:add-cell</code></a></td><td class="printindex-index-section"><a href="#Koutliner-Keys">Koutliner Keys</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-kotl_002dmode_003aadd_002dchild"><code>kotl-mode:add-child</code></a></td><td class="printindex-index-section"><a href="#Koutliner-Keys">Koutliner Keys</a></td></tr>
-<tr><td class="printindex-index-entry"><a href="#index-kotl_002dmode_003aadd_002dprior_002dcell"><code>kotl-mode:add-prior-cell</code></a></td><td class="printindex-index-section"><a href="#Koutliner-Keys">Koutliner Keys</a></td></tr>
+<tr><td class="printindex-index-entry"><a href="#index-kotl_002dmode_003aadd_002dprior_002dcell-_007bC_002dc-_003b-p_007d"><code>kotl-mode:add-prior-cell <kbd class="kbd">{C-c ; p}</kbd></code></a></td><td class="printindex-index-section"><a href="#Koutliner-Keys">Koutliner Keys</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-kotl_002dmode_003aappend_002dcell"><code>kotl-mode:append-cell</code></a></td><td class="printindex-index-section"><a href="#Koutliner-Keys">Koutliner Keys</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-kotl_002dmode_003aassist_002dkey_002ddefault_002dfunction">kotl-mode:assist-key-default-function</a></td><td class="printindex-index-section"><a href="#Smart-Key-_002d-The-Koutliner">Smart Key - The Koutliner</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-kotl_002dmode_003aback_002dto_002dindentation"><code>kotl-mode:back-to-indentation</code></a></td><td class="printindex-index-section"><a href="#Koutliner-Keys">Koutliner Keys</a></td></tr>
@@ -16429,7 +16444,6 @@ Austin, TX, ACM: NY,NY, 1989, pp. 37-42.
 <tr><td class="printindex-index-entry"><a href="#index-file_002c-FAST_002dDEMO">file, FAST-DEMO</a></td><td class="printindex-index-section"><a href="#Manual-Overview">Manual Overview</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-file_002c-hycontrol_002eel">file, hycontrol.el</a></td><td class="printindex-index-section"><a href="#HyControl">HyControl</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-file_002c-importing">file, importing</a></td><td class="printindex-index-section"><a href="#Inserting-and-Importing">Inserting and Importing</a></td></tr>
-<tr><td class="printindex-index-entry"><a href="#index-FileFind">FileFind</a></td><td class="printindex-index-section"><a href="#HyRolo-Menu">HyRolo Menu</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-filename">filename</a></td><td class="printindex-index-section"><a href="#Implicit-Button-Types">Implicit Button Types</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-fill-prefix">fill prefix</a></td><td class="printindex-index-section"><a href="#Button-Label-Normalization">Button Label Normalization</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-filling">filling</a></td><td class="printindex-index-section"><a href="#Filling">Filling</a></td></tr>
@@ -16577,11 +16591,15 @@ Austin, TX, ACM: NY,NY, 1989, pp. 37-42.
 <tr><td class="printindex-index-entry"><a href="#index-hypertext-2">hypertext</a></td><td class="printindex-index-section"><a href="#Glossary">Glossary</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-HyRolo">HyRolo</a></td><td class="printindex-index-section"><a href="#HyRolo">HyRolo</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-HyRolo-commands">HyRolo commands</a></td><td class="printindex-index-section"><a href="#HyRolo-Menu">HyRolo Menu</a></td></tr>
+<tr><td class="printindex-index-entry"><a href="#index-HyRolo-edit-files">HyRolo edit files</a></td><td class="printindex-index-section"><a href="#HyRolo-Menu">HyRolo Menu</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-hyrolo-error">hyrolo error</a></td><td class="printindex-index-section"><a href="#Implicit-Button-Types">Implicit Button Types</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-HyRolo-HyWiki-reftype">HyRolo HyWiki reftype</a></td><td class="printindex-index-section"><a href="#HyWiki-Menu">HyWiki Menu</a></td></tr>
+<tr><td class="printindex-index-entry"><a href="#index-HyRolo-link_002c-copy">HyRolo link, copy</a></td><td class="printindex-index-section"><a href="#HyRolo-Menu">HyRolo Menu</a></td></tr>
+<tr><td class="printindex-index-entry"><a href="#index-HyRolo-link_002c-insert">HyRolo link, insert</a></td><td class="printindex-index-section"><a href="#HyRolo-Menu">HyRolo Menu</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-hyrolo-matches">hyrolo matches</a></td><td class="printindex-index-section"><a href="#Smart-Key-_002d-HyRolo-Match-Buffers">Smart Key - HyRolo Match Buffers</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-HyRolo-menu">HyRolo menu</a></td><td class="printindex-index-section"><a href="#HyRolo-Menu">HyRolo Menu</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-hyrolo-menu">hyrolo menu</a></td><td class="printindex-index-section"><a href="#HyRolo-Keys">HyRolo Keys</a></td></tr>
+<tr><td class="printindex-index-entry"><a href="#index-HyRolo-yank">HyRolo yank</a></td><td class="printindex-index-section"><a href="#HyRolo-Menu">HyRolo Menu</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-hywconfig-commands">hywconfig commands</a></td><td class="printindex-index-section"><a href="#Window-Configurations">Window Configurations</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-HyWiki">HyWiki</a></td><td class="printindex-index-section"><a href="#HyWiki">HyWiki</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-HyWiki-1">HyWiki</a></td><td class="printindex-index-section"><a href="#Glossary">Glossary</a></td></tr>
@@ -16641,7 +16659,7 @@ Austin, TX, ACM: NY,NY, 1989, pp. 37-42.
 <tr><td class="printindex-index-entry"><a href="#index-HyWikiWord-help">HyWikiWord help</a></td><td class="printindex-index-section"><a href="#Using-HyWikiWords">Using HyWikiWords</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-HyWikiWord-highlighting">HyWikiWord highlighting</a></td><td class="printindex-index-section"><a href="#Using-HyWikiWords">Using HyWikiWords</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-HyWikiWord-interactive-backlink-grep">HyWikiWord interactive backlink grep</a></td><td class="printindex-index-section"><a href="#HyWiki-Menu">HyWiki Menu</a></td></tr>
-<tr><td class="printindex-index-entry"><a href="#index-HyWikiWord-link">HyWikiWord link</a></td><td class="printindex-index-section"><a href="#HyWiki-Menu">HyWiki Menu</a></td></tr>
+<tr><td class="printindex-index-entry"><a href="#index-HyWikiWord-link_002c-insert">HyWikiWord link, insert</a></td><td class="printindex-index-section"><a href="#HyWiki-Menu">HyWiki Menu</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-HyWikiWord-spec">HyWikiWord spec</a></td><td class="printindex-index-section"><a href="#HyWikiWord-Specs">HyWikiWord Specs</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-HyWikiWord-types">HyWikiWord types</a></td><td class="printindex-index-section"><a href="#HyWiki-Menu">HyWiki Menu</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-HyWikiWord_002c-outside-the-wiki">HyWikiWord, outside the wiki</a></td><td class="printindex-index-section"><a href="#HyWiki-Mode">HyWiki Mode</a></td></tr>
@@ -17522,7 +17540,6 @@ Austin, TX, ACM: NY,NY, 1989, pp. 37-42.
 <tr><td class="printindex-index-entry"><a href="#index-XML-tag-pair">XML tag pair</a></td><td class="printindex-index-section"><a href="#Smart-Key-Thing-Selection">Smart Key Thing Selection</a></td></tr>
 <tr><td colspan="2"><hr></td></tr>
 <tr><th class="index-letter-header-printindex cp-letter-header-printindex" colspan="2" id="Concept-Index_cp_letter-Y">Y</th></tr>
-<tr><td class="printindex-index-entry"><a href="#index-Yank">Yank</a></td><td class="printindex-index-section"><a href="#HyRolo-Menu">HyRolo Menu</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-yank-region">yank region</a></td><td class="printindex-index-section"><a href="#Smart-Key-Thing-Selection">Smart Key Thing Selection</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-yank_002c-reformatting">yank, reformatting</a></td><td class="printindex-index-section"><a href="#Hook-Variables">Hook Variables</a></td></tr>
 <tr><td class="printindex-index-entry"><a href="#index-yanking">yanking</a></td><td class="printindex-index-section"><a href="#Thing-Selection">Thing Selection</a></td></tr>
@@ -17593,8 +17610,6 @@ Austin, TX, ACM: NY,NY, 1989, pp. 37-42.
  &nbsp; 
 </td></tr></table>
 </div>
-
-<script src="copy-btn.js" defer></script>
 
 </div>
 </div>
