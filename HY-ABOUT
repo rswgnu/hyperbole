@@ -3,7 +3,7 @@
                    Designed and Written by Bob Weiner
                 Maintained by Mats Lidell and Bob Weiner
                  https://www.gnu.org/software/hyperbole/
-			    Version 9.3.2
+			    Version 9.3.3
 
          Say thanks or send a testimonial if you like Hyperbole:
                         Email: <rsw@gnu.org>
@@ -36,7 +36,7 @@ explains the many ways it differs from and is complementary to Org mode.
        Implicit buttons are patterns automatically recognized within
        text that perform actions, e.g. bug#24568 displays the bug
        status information for that bug number.
-       
+
        Buttons are accessed by clicking on them or referenced by name
        (global buttons), so they can be activated regardless of what is
        on screen.  Users can make simple changes to button types and
@@ -95,7 +95,7 @@ command.
 There are three categories of Hyperbole buttons:
 
    1.  Explicit Buttons
-          created by Hyperbole, accessible from within a single document; 
+          created by Hyperbole, accessible from within a single document;
 
    2.  Global Buttons
           created by Hyperbole, accessible anywhere within a user's
