@@ -8,9 +8,9 @@
 ;; Maintainer:   Robert Weiner <rsw@gnu.org>
 ;;               Mats Lidell <matsl@gnu.org>
 ;; Created:      06-Oct-92 at 11:52:51
-;; Last-Mod:     11-Nov-26 at 10:22:56 by Bob Weiner
-;; Released:     27-Jul-26
-;; Version:      9.3.2
+;; Last-Mod:     30-Nov-26 at 17:53:24 by Mats Lidell
+;; Released:     30-Nov-26
+;; Version:      9.3.3
 ;; Keywords:     comm, convenience, files, frames, hypermedia, languages, mail, matching, mouse, multimedia, outlines, tools, wp
 ;; Package:      hyperbole
 ;; Package-Requires: ((emacs "28"))
