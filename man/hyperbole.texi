@@ -7,7 +7,7 @@
 @c Author:       Bob Weiner
 @c
 @c Orig-Date:     6-Nov-91 at 11:18:03
-@c Last-Mod:     30-Nov-26 at 16:35:08 by Mats Lidell
+@c Last-Mod:     30-Nov-26 at 23:02:10 by Mats Lidell
 
 @c %**start of header (This is for running Texinfo on a region.)
 @setfilename hyperbole.info
@@ -9584,7 +9584,9 @@ the comments therein, though everything will work fine without any
 modifications to the @file{use-package} file.
 
 @sp 1
+@lisp
 @verbatiminclude use-package
+@end lisp
 @sp 1
 
 @item Restart Emacs to Install, Configure and Activate Hyperbole
@@ -13425,6 +13427,10 @@ Austin, TX, ACM: NY,NY, 1989, pp. 37-42.
 @unnumbered Concept Index
 
 @printindex cp
+
+@html
+<script src="copy-btn.js" defer></script>
+@end html
 
 @bye
 
