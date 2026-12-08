@@ -25,6 +25,13 @@
 * hyperbole.el (hyperbole-activate-button): Fix doc to note ibut check
     precedes prog identifier check now.
 
+2026-12-01  Bob Weiner  <rsw@gnu.org>
+
+* test/hywiki-tests.el (hywiki-tests--save-referent-org-roam-node-use-menu):
+    Enable this test when using an interactive Emacs.  Fake that
+   'org-roam' package has been loaded for testing consistency with
+   mocked calls.  Remove unused mock calls.
+
 2026-11-29  Mats Lidell  <matsl@gnu.org>
 
 * Makefile (version): Check HY-NEWS.org is updated.
@@ -36,7 +43,7 @@
 * Makefile (Commentary): Number release steps.
 
 * test/hywiki-tests.el (hywiki-tests--save-referent-keyseries-use-menu):
-    Uncomment test.
+    Uncomment test and fix key expressions.
 
 * hywiki.el (hywiki-cache-save): Mod time is per second accuracy; set
     dir mod time again here in case has crossed to the next second

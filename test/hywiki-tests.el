@@ -3,7 +3,7 @@
 ;; Author:       Mats Lidell
 ;;
 ;; Orig-Date:    18-May-24 at 23:59:48
-;; Last-Mod:     29-Nov-26 at 14:15:13 by Bob Weiner
+;; Last-Mod:      7-Dec-26 at 22:57:27 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -1557,28 +1557,27 @@ Note special meaning of `hywiki-allow-plurals-flag'."
 	      ((org-roam-node-title "node") => "node-title"))
       (hywiki-add-org-roam-node wiki-word-non-page))))
 
-;; !! TODO FIX: RSW having problems with this test so disabled for now
-;; (ert-deftest hywiki-tests--save-referent-org-roam-node-use-menu ()
-;;   "Verify saving and loading a referent org roam node works using Hyperbole's menu."
-;;   (skip-unless (not noninteractive))
-;;   (hywiki-tests--referent-test
-;;     (progn
-;;       (sit-for 0.2)
-;;       (cons 'org-roam-node "node-title"))
-;;     ;; Ensure point remains in the same buffer before and after SEXP
-;;     ;; evaluation.  This prevents false switching to the *ert* test
-;;     ;; buffer when debugging.
-;;     (hy-test-helpers:with-current-buffer (current-buffer)
-;;       (mocklet (
-;;                 ((hypb:require-package 'org-roam) => t)
-;; 	        ((org-roam-node-read) => "node")
-;; 	        ((org-roam-node-title "node") => "node-title")
-;;                 ((hywiki-add-org-roam-node "WikiReferent") => t)
-;;                 ((hywiki-display-org-roam-node "WikiReferent" "node-title") => t)
-;;                 ((hywiki-create-referent-and-display "WikiReferent") => t)
-;;                 )
-;;         (should (hact 'kbd-key "C-u C-h hhc WikiReferent RET r"))
-;;         (hy-test-helpers:consume-input-events)))))
+(ert-deftest hywiki-tests--save-referent-org-roam-node-use-menu ()
+  "Verify saving and loading a referent org roam node works using Hyperbole's menu."
+  (skip-unless (not noninteractive))
+  (hywiki-tests--referent-test
+    (progn
+      (sit-for 0.2)
+      (cons 'org-roam-node "node-title"))
+    ;; Ensure point remains in the same buffer before and after SEXP
+    ;; evaluation.  This prevents false switching to the *ert* test
+    ;; buffer when debugging.
+    (hy-test-helpers:with-current-buffer (current-buffer)
+      (mocklet (
+                ((hypb:require-package 'org-roam) => t)
+	        ((org-roam-node-read) => "node")
+	        ((org-roam-node-title "node") => "node-title")
+                )
+        ;; Fake that `org-roam' package has been loaded for testing
+        ;; consistency with mocked calls
+        (let ((features (cons 'org-roam features)))
+          (should (hact 'kbd-key "C-u C-h hhc WikiReferent RET r"))
+          (hy-test-helpers:consume-input-events))))))
 
 (ert-deftest hywiki-tests--delete-parenthesised-char ()
   "Verify removing a char between parentheses only removes the char.
