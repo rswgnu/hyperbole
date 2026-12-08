@@ -3,7 +3,7 @@
 ;; Author:       Bob Weiner
 ;;
 ;; Orig-Date:    15-Oct-91 at 20:13:17
-;; Last-Mod:     20-Nov-26 at 10:00:27 by Bob Weiner
+;; Last-Mod:      7-Dec-26 at 18:21:10 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -205,7 +205,7 @@ documentation, not the full text."
 	     (let ((prefix-arg current-prefix-arg))
 	       (cond ((symbolp act-form)
 		      (unless (eq act-form t)
-			(set--this-command-keys hui:menu-keys)
+			(hui:menu-set-this-command-keys hui:menu-keys)
 			(setq show-menu nil
 			      this-command act-form
 			      rtn (call-interactively act-form))))
@@ -216,7 +216,7 @@ documentation, not the full text."
 			(hui:menu-help act-form)
 			;; Loop and show menu again.
 			))
-		     (t (set--this-command-keys hui:menu-keys)
+		     (t (hui:menu-set-this-command-keys hui:menu-keys)
 			(setq show-menu nil
 			      this-command act-form
 			      rtn (eval act-form))))))
@@ -557,24 +557,24 @@ documentation, not the full text."
     ;;   1 for in the menu prefix area (moves to top menu);
     ;;   0 for at the end of the menu (does nothing).
     (cond ((eq key exit-char)
-	   (set--this-command-keys (hui:menu-this-command-keys
+	   (hui:menu-set-this-command-keys (hui:menu-this-command-keys
 				    hui:menu-exit-hyperbole))
 	   (setq this-command #'hui:menu-exit-hyperbole)
 	   nil)
 	  ((eq key quit-char)
-	   (set--this-command-keys (hui:menu-this-command-keys hui:menu-quit))
+	   (hui:menu-set-this-command-keys (hui:menu-this-command-keys hui:menu-quit))
 	   (setq this-command #'hui:menu-quit)
 	   nil)
 	  ((eq key 0)
 	   nil)
 	  ((eq key abort-char)
 	   (beep t)
-	   (set--this-command-keys (hui:menu-this-command-keys hui:menu-abort))
+	   (hui:menu-set-this-command-keys (hui:menu-this-command-keys hui:menu-abort))
 	   (setq this-command #'hui:menu-abort)
 	   nil)
 	  ((eq key help-char)
            (hui:menu-display-help (hui:menu-get-help-string nil menu-alist))
-	   (set--this-command-keys (hui:menu-this-command-keys hui:menu-help))
+	   (hui:menu-set-this-command-keys (hui:menu-this-command-keys hui:menu-help))
 	   (setq this-command #'hui:menu-help)
            (cons 'menu menu))
 	  ((and (eq key 1) (listp (car menu-alist))
@@ -583,7 +583,7 @@ documentation, not the full text."
 	   ;; RET pressed on Hyperbole top-level menu prefix, reload
 	   ;; Smart Key handlers and minibuffer menus to reflect any updates.
 	   (hmouse-update-smart-keys)
-	   (set--this-command-keys (hui:menu-this-command-keys hui:menu-quit))
+	   (hui:menu-set-this-command-keys (hui:menu-this-command-keys hui:menu-quit))
 	   (setq this-command #'hmouse-update-smart-keys)
 	   nil)
 	  ((memq key (list 1 top-char))
@@ -743,6 +743,15 @@ The menu is a menu of commands from MENU-ALIST."
   "Return non-nil if point is within a Hyperbole minibuffer menu name."
   (when (and hui:menu-p (eq (minibuffer-window) (selected-window)))
     (save-excursion (not (re-search-backward "\\(^\\|[ \t]\\)[^< \t\n\r]+>" nil t)))))
+
+(defun hui:menu-set-this-command-keys (keys)
+  "Set `this-command-keys' from Hyperbole menu KEYS description string.
+Convert KEYS to raw key events first, since `set--this-command-keys'
+takes raw keys, not a description.  Do nothing for non-character
+events, which raw key strings cannot represent."
+  (let ((raw (kbd keys)))
+    (when (stringp raw)
+      (set--this-command-keys raw))))
 
 (defun hui:menu-this-command-keys (key)
   "Return a string representation of the Hyperbole menu key sequence to KEY.

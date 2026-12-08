@@ -1,3 +1,23 @@
+2026-12-07  Bob Weiner  <rsw@gnu.org>
+
+* hypb.el (hypb:ilog-record-this-command): Add to remove keymaps
+    and closures from 'this-command' display when displaying key
+    presses.
+          (hypb:activate-interaction-log-mode): Call the above
+    as part of post-command-hook for each command when
+    'interaction-log-mode' is active.
+
+* hui-mini.el (hui:menu-set-this-command-keys): Add to properly encode
+    keys for use as 'this-command-keys' and use it in 'hui:menu-act'
+    and 'hui:menu-choose'.  This fixes a problem with
+    `interaction-log-mode' where it would show Hyperbole menu keys as
+    {C - h SPC h SPC d SPC d} instead of {C-h h d d}.
+  hypb.el (hypb:ilog-record-this-command): Add this new :around advice
+    function to remove closure and keymap details from keystroke display
+    logs like 'interaction-log'.
+          (interaction-log-mode): Add and remove the above advice when this
+    mode is enabled or disabled, respectively.
+
 * hyrolo.el (hyrolo-set-major-mode): Fix bug visible when calling 'hydef'
     where it switches to using *HyRolo* instead of *HyWiki Glossary*.
     Save and restore the setting of hyrolo-display-buffer.

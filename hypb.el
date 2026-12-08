@@ -3,7 +3,7 @@
 ;; Author:       Bob Weiner
 ;;
 ;; Orig-Date:     6-Oct-91 at 03:42:38
-;; Last-Mod:     13-Oct-26 at 17:21:34 by Bob Weiner
+;; Last-Mod:      7-Dec-26 at 18:53:34 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -237,6 +237,7 @@ This displays a clean log of Emacs keys used and commands executed."
 	  (add-hook 'after-change-functions #'ilog-note-buffer-change)
 	  (add-hook 'post-command-hook      #'ilog-record-this-command)
 	  (add-hook 'post-command-hook      #'ilog-post-command)
+	  (advice-add 'ilog-record-this-command :around #'hypb:ilog-record-this-command)
 	  (setq ilog-truncation-timer (run-at-time 30 30 #'ilog-truncate-log-buffer))
 	  (setq ilog-insertion-timer (run-with-timer ilog-idle-time ilog-idle-time
 						     #'ilog-timer-function))
@@ -244,6 +245,7 @@ This displays a clean log of Emacs keys used and commands executed."
       (remove-hook 'after-change-functions #'ilog-note-buffer-change)
       (remove-hook 'post-command-hook      #'ilog-record-this-command)
       (remove-hook 'post-command-hook      #'ilog-post-command)
+      (advice-remove 'ilog-record-this-command #'hypb:ilog-record-this-command)
       (when (timerp ilog-truncation-timer) (cancel-timer ilog-truncation-timer))
       (setq ilog-truncation-timer nil)
       (when (timerp ilog-insertion-timer) (cancel-timer ilog-insertion-timer))
@@ -784,6 +786,17 @@ This will this install the Emacs helm package when needed."
 	help-file
       (error "(hypb:hkey-help-file): Non-existent file: \"%s\""
 	     help-file))))
+
+(defun hypb:ilog-record-this-command (cmd &rest args)
+  ":around advice for CMD, notably `ilog-record-this-command'.
+It strips any closure from CMD and then runs CMD with rest of ARGS.
+This is useful to avoid displaying closures and entire keymaps
+when logging keystrokes."
+  (let ((this-command (if (and (consp this-command)
+			       (eq (car this-command) 'closure))
+			  (cons 'lambda (nthcdr 2 this-command))
+			this-command)))
+    (apply cmd args)))
 
 (defun hypb:in-string-p (&optional max-lines range-flag)
   "Return non-nil iff point is within a string.
