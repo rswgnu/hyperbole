@@ -2,6 +2,9 @@
 
 * HY-NEWS.org: Fix a number of link typos.
 
+* hyperbole.el (hyperbole-activate-button): Fix doc to note ibut check
+    precedes prog identifier check now.
+
 2026-11-29  Mats Lidell  <matsl@gnu.org>
 
 * Makefile (version): Check HY-NEWS.org is updated.
