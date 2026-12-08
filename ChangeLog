@@ -1,3 +1,8 @@
+* hyrolo.el (hyrolo-kotl-mode): Add mode-specific support for Koutline
+    entries in the HyRolo match buffer.
+            (hyrolo--cache-major-mode, hyrolo-normalize-mode-function):
+    Use 'hyrolo-kotl-mode' for match-buffer sections from Koutline files.
+
 2026-12-05  Bob Weiner  <rsw@gnu.org>
 
 * HY-NEWS.org: Fix a number of link typos.
