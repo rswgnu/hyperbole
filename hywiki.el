@@ -3,7 +3,7 @@
 ;; Author:       Bob Weiner
 ;;
 ;; Orig-Date:    21-Apr-24 at 22:41:13
-;; Last-Mod:     29-Nov-26 at 09:43:07 by Bob Weiner
+;; Last-Mod:      7-Dec-26 at 22:08:53 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -1445,22 +1445,24 @@ calling this function."
   "Add/edit TERM as a HyWiki glossary entry with a definition."
   (let ((glossary (hywiki-get-glossary-file))
         (hyrolo-date-format "")) ;; don't add a date
-    (if (= 1 (hyrolo-grep (format "^\\*+[ \t]+%s[ \t]*$"
-                                  (hywiki-get-term-variant-regexp term))
-                          1 glossary nil t t))
-        ;; Edit the existing entry; ensures use the exact term variant
-        ;; matched
-        (progn (hyrolo-set-buffer hyrolo-display-buffer)
-               (goto-char (point-min))
-               ;; Skip past file header
-               (hyrolo-to-next-entry)
-               (hyrolo-edit-entry))
-      ;; Add a new definition entry using the original term, not any
-      ;; wikiword transformed version
-      (hyrolo-add term glossary)))
-  ;; Connect wikiword version of term to the glossary definition
-  (hywiki-add-referent (hywiki-string-to-wikiword term)
-                       (cons 'glossary-entry term)))
+    (with-current-buffer (get-buffer-create hywiki-glossary-display-buffer)
+      (setq-local hyrolo-display-buffer hywiki-glossary-display-buffer)
+      (if (= 1 (hyrolo-grep (format "^\\*+[ \t]+%s[ \t]*$"
+                                    (hywiki-get-term-variant-regexp term))
+                            1 glossary nil t t))
+          ;; Edit the existing entry; ensures use the exact term variant
+          ;; matched
+          (progn (hyrolo-set-buffer hyrolo-display-buffer)
+                 (goto-char (point-min))
+                 ;; Skip past file header
+                 (hyrolo-to-next-entry)
+                 (hyrolo-edit-entry))
+        ;; Add a new definition entry using the original term, not any
+        ;; wikiword transformed version
+        (hyrolo-add term glossary))
+      ;; Connect wikiword version of term to the glossary definition
+      (hywiki-add-referent (hywiki-string-to-wikiword term)
+                           (cons 'hywiki-add-glossary-entry term)))))
 
 (defun hywiki-display-glossary-entry (_wikiword term)
   "Display any HyWiki glossary definition for TERM."
@@ -2652,8 +2654,7 @@ top-level headlines are searched.
   (interactive (list (hywiki-read-headline-regexp "Return")
 		     current-prefix-arg))
   (when (and (stringp reference) (not (string-empty-p reference)))
-    (let ((hyrolo-display-buffer hywiki-glossary-display-buffer)
-          (buf-file buffer-file-name)
+    (let ((buf-file buffer-file-name)
           (found 0)
           (word-end (hywiki-word-is-p reference t))
           (consult-flag (and (called-interactively-p 'interactive) (hsys-consult-active-p)))
@@ -2662,7 +2663,7 @@ top-level headlines are searched.
           path-list)
       (save-window-excursion
         (with-current-buffer (get-buffer-create hywiki-glossary-display-buffer)
-          (setq hyrolo-display-buffer hywiki-glossary-display-buffer)
+          (setq-local hyrolo-display-buffer hywiki-glossary-display-buffer)
           ;; (hyrolo--cache-initialize)
 	  (cond ((or consult-flag
                      (not (string-match-p "#" reference))
@@ -2722,12 +2723,12 @@ top-level headlines are searched.
                               (or path-list hywiki-directory))
                      nil)
             ;; Display even if no entries are found
-            (hyrolo-display-matches)
-            ;; skip past header to the entry
+            (hyrolo-display-matches (get-buffer hywiki-glossary-display-buffer))
+             ;; skip past header to the entry
             (hyrolo-to-next-entry)
             t)
         (unless (zerop found)
-          (with-current-buffer hyrolo-display-buffer
+          (with-current-buffer hywiki-glossary-display-buffer
             (save-excursion
               (goto-char (point-min))
               ;; skip past header to the entry

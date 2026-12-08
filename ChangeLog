@@ -1,3 +1,15 @@
+* hyrolo.el (hyrolo-set-major-mode): Fix bug visible when calling 'hydef'
+    where it switches to using *HyRolo* instead of *HyWiki Glossary*.
+    Save and restore the setting of hyrolo-display-buffer.
+            (hyrolo-get-entry): Set the display buffer buffer-locally
+    rather than using a 'let' binding; this removes the buffer-local
+    let-bound warning.
+  hywiki.el (hywiki-get-entry): Make the `hyrolo-display-buffer' setting
+    buffer local to prevent HyRolo from overriding it during major mode
+    changes.
+            (hywiki-add-glossary-entry): Force use of *HyWiki Glossary*
+    rather than *HyRolo*.
+
 * hyrolo.el (hyrolo-kotl-mode): Add mode-specific support for Koutline
     entries in the HyRolo match buffer.
             (hyrolo--cache-major-mode, hyrolo-normalize-mode-function):

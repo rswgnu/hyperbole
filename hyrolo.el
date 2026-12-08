@@ -3,7 +3,7 @@
 ;; Author:       Bob Weiner
 ;;
 ;; Orig-Date:     7-Jun-89 at 22:08:29
-;; Last-Mod:     20-Nov-26 at 10:41:58 by Bob Weiner
+;; Last-Mod:      7-Dec-26 at 23:01:19 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -79,6 +79,15 @@
 (declare-function ibut:at-p "hbut")
 (declare-function kcell-view:indent "kotl/kview")
 (declare-function kcell-view:level "kotl/kview")
+(declare-function kfill:fill-paragraph "kotl/kfill")
+(declare-function kfile:create "kotl/kfile")
+(declare-function kfile:is-p "kotl/kfile")
+(declare-function kfile:narrow-to-kcells "kotl/kfile")
+(declare-function kfile:read "kotl/kfile")
+(declare-function kvspec:activate "kotl/kvspec")
+(declare-function kview:create "kotl/kview")
+(declare-function kview:is-p "kotl/kview")
+(declare-function kotl-mode:setup-keymap "kotl/kotl-mode")
 
 (declare-function hmouse-pulse-line "hui-window")
 (declare-function hpath:find "hpath")
@@ -92,6 +101,8 @@
 (defvar google-contacts-buffer-name)    ; "ext:google-contacts.el"
 (defvar hbut:source-prefix)             ; "hbut.el"
 (defvar hywiki-mode)                    ; "hywiki.el"
+(defvar kotl-mode-map)                  ; "kotl/kotl-mode.el"
+(defvar kotl-previous-mode)             ; "kotl/kotl-mode.el"
 (defvar org-agenda-buffer-tmp-name)     ; "org-agenda.el"
 (defvar org-directory)                  ; "org.el"
 (defvar org-mode-map)                   ; "org-keys.el"
@@ -898,8 +909,8 @@ below the matched one."
 
   (save-window-excursion
     (with-temp-buffer
-      (let ((hyrolo-display-buffer (current-buffer))
-	    found)
+      (setq-local hyrolo-display-buffer (current-buffer))
+      (let (found)
 	(save-excursion
 	  (setq found
 		(if (and (hsys-consult-active-p)
@@ -3862,8 +3873,16 @@ This must be 1 or greater."
 
 (defun hyrolo-set-major-mode ()
   "Set current buffer's Hyperbole major mode according to its file type."
-  (funcall (or (hyrolo-major-mode-from-file-name buffer-file-name)
-	       (buffer-local-value 'major-mode (current-buffer)))))
+  ;; Save the HyRolo display buffer used and restore it so it is not
+  ;; overridden by major mode changes
+  (let ((display-buf (and (local-variable-p 'hyrolo-display-buffer)
+			  hyrolo-display-buffer)))
+    (funcall (or (hyrolo-major-mode-from-file-name buffer-file-name)
+		 (buffer-local-value 'major-mode (current-buffer))))
+    ;; A major mode kills local variables; keep the display buffer.
+    (when display-buf
+      (setq-local hyrolo-display-buffer display-buf))))
+
 
 (defun hyrolo-show-levels (levels-to-show)
   "Show only the first line of up to LEVELS-TO-SHOW of HyRolo matches.
