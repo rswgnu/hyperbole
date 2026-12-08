@@ -4,7 +4,7 @@
 ;; Maintainer:   Bob Weiner, Mats Lidell
 ;;
 ;; Orig-Date:     1-Jan-94
-;; Last-Mod:     26-Oct-26 at 10:46:41 by Bob Weiner
+;; Last-Mod:      5-Dec-26 at 22:28:20 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -154,7 +154,8 @@ support is available."
 	     ;; Hyperbole man directory to Info-directory-list.
 	     (info)
 	     (condition-case ()
-		 (Info-goto-node string)
+		 (progn (Info-goto-node string)
+                        (skip-syntax-forward "\\s-"))
 	       ;; If not found as a node, try as an index item.
 	       (error (id-info-item string))))
     (error "(id-info): Invalid Info argument, `%s'" string))))

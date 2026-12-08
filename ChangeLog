@@ -2,6 +2,9 @@
 
 * HY-NEWS.org: Fix a number of link typos.
 
+* hversion.el (id-info): Move point past any blank line between the header
+    and the node text start.
+
 * hyperbole.el (hyperbole-activate-button): Fix doc to note ibut check
     precedes prog identifier check now.
 
