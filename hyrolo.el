@@ -3,7 +3,7 @@
 ;; Author:       Bob Weiner
 ;;
 ;; Orig-Date:     7-Jun-89 at 22:08:29
-;; Last-Mod:      7-Dec-26 at 23:01:19 by Bob Weiner
+;; Last-Mod:      8-Dec-26 at 16:28:20 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -87,6 +87,7 @@
 (declare-function kvspec:activate "kotl/kvspec")
 (declare-function kview:create "kotl/kview")
 (declare-function kview:is-p "kotl/kview")
+(declare-function kotl-mode:localize-variables "kotl/kotl-mode")
 (declare-function kotl-mode:setup-keymap "kotl/kotl-mode")
 
 (declare-function hmouse-pulse-line "hui-window")
@@ -3765,20 +3766,25 @@ Use ripgrep (rg) if available; otherwise, use plain grep."
   (use-local-map kotl-mode-map)
   (set-syntax-table text-mode-syntax-table)
 
-  (setq indent-line-function 'kotl-mode:indent-line
-	indent-region-function 'indent-region-line-by-line
-	indent-tabs-mode nil
-	outline-isearch-open-invisible-function 'kotl-mode:isearch-open-invisible
-	line-move-ignore-invisible 'keep-column
-	local-abbrev-table text-mode-abbrev-table
-	;; These par* settings must be anchored to the bol since
-	;; kfill.el and `kotl-mode:fill-paragraph' use them in regexp
-	;; searches.
-	paragraph-separate "^[ \t]*$\\|^\^L"
-	paragraph-start "^[ \t]*$\\|^\^L"
-	selective-display nil
-	selective-display-ellipses t
-	track-eol t)
+  ;; Ensure next settings are local to the `hyrolo-kotl-mode' buffer
+  ;; when a "kotl-mode" library with `kotl-mode:localize-variables' has been
+  ;; loaded.
+  (when (fboundp 'kotl-mode:localize-variables)
+    (kotl-mode:localize-variables))
+  (setq-local indent-line-function 'kotl-mode:indent-line
+	      indent-region-function 'indent-region-line-by-line
+	      indent-tabs-mode nil
+	      outline-isearch-open-invisible-function 'kotl-mode:isearch-open-invisible
+	      line-move-ignore-invisible 'keep-column
+	      local-abbrev-table text-mode-abbrev-table
+	      ;; These par* settings must be anchored to the bol since
+	      ;; kfill.el and `kotl-mode:fill-paragraph' use them in regexp
+	      ;; searches.
+	      paragraph-separate "^[ \t]*$\\|^\^L"
+	      paragraph-start "^[ \t]*$\\|^\^L"
+	      selective-display nil
+	      selective-display-ellipses t
+	      track-eol t)
   (setq-local fill-paragraph-function #'kfill:fill-paragraph)
   (hypb:add-to-invisibility-spec '(outline . t))
 

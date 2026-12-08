@@ -1,5 +1,19 @@
 2026-12-08  Bob Weiner  <rsw@gnu.org>
 
+* kotl/kotl-mode.el (kotl-mode:localize-variables): Make a separate
+    function from these settings extracted from `kotl-mode' so can
+    be shared with `hyrolo-kotl-mode'.  Also add `track-eol' variable.
+  hyrolo.el (hyrolo-kotl-mode): Add call to above function.  Also
+    change `setq' to `setq-local' for rare times when
+    `kotl-mode:localize-variables' has not yet been defined.
+
+* kotl/kotl-mode.el (kotl-mode): Use 'bound-and-true-p' around
+    'kotl-mode-map' and 'kotl-mode-overriding-orgtbl-mode-map' to avoid
+    an edge case failure where the function `kotl-mode' has been defined
+    interactively but the `kotl-mode' library has not yet been loaded.
+  kotl/kotl-orgtbl.el (kotl-mode:setup-overriding-orgtbl-keymap): Make
+    this an autoload.
+
 * hywiki.el (hywiki-add-glossary-entry): Fix to make the type of
     referent be 'glossary-entry' not 'hywiki-add-glossary-entry'.
 

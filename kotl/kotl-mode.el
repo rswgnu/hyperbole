@@ -3,7 +3,7 @@
 ;; Author:       Bob Weiner
 ;;
 ;; Orig-Date:    6/30/93
-;; Last-Mod:     20-Nov-26 at 22:40:43 by Mats Lidell
+;; Last-Mod:      8-Dec-26 at 16:23:16 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -182,14 +182,8 @@ Normally set from the UNDO element of a yank-handler; see
 ;; Koutline mode is suitable only for specially formatted data.
 (put 'kotl-mode 'mode-class 'special)
 
-;;;###autoload
-(defun kotl-mode ()
-  "The major mode used to edit and view koutlines.
-Automatically invoked on files with a .kotl or .kot suffix.
-
-It provides the following keys:
-\\{kotl-mode-map}"
-  (interactive)
+(defun kotl-mode:localize-variables ()
+  "Ensure `kotl-mode' variable settings are local to the buffer."
   (mapc #'make-local-variable
 	'(hyrolo-entry-regexp
 	  hyrolo-hdr-and-entry-regexp
@@ -206,7 +200,18 @@ It provides the following keys:
 	  outline-regexp
 	  paragraph-separate
 	  paragraph-start
-	  selective-display-ellipses))
+	  selective-display-ellipses
+          track-eol)))
+
+;;;###autoload
+(defun kotl-mode ()
+  "The major mode used to edit and view koutlines.
+Automatically invoked on files with a .kotl or .kot suffix.
+
+It provides the following keys:
+\\{kotl-mode-map}"
+  (interactive)
+  (kotl-mode:localize-variables)
   ;; Ensure `flymake-mode' is disabled or it will override the {C-c C-l}
   ;; binding herein
   (when (bound-and-true-p flymake-mode)
@@ -228,9 +233,9 @@ It provides the following keys:
   ;; overrides are made.  If not desired, the user can disable it via
   ;; `kotl-mode-hook'.
   (orgtbl-mode 1)
-  (unless kotl-mode-map
+  (unless (bound-and-true-p kotl-mode-map)
     (kotl-mode:setup-keymap))
-  (unless kotl-mode-overriding-orgtbl-mode-map
+  (unless (bound-and-true-p kotl-mode-overriding-orgtbl-mode-map)
     (kotl-mode:setup-overriding-orgtbl-keymap))
   (use-local-map kotl-mode-map)
   (set-syntax-table text-mode-syntax-table)
