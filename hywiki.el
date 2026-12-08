@@ -3,7 +3,7 @@
 ;; Author:       Bob Weiner
 ;;
 ;; Orig-Date:    21-Apr-24 at 22:41:13
-;; Last-Mod:      7-Dec-26 at 22:08:53 by Bob Weiner
+;; Last-Mod:      8-Dec-26 at 00:32:46 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -1462,7 +1462,7 @@ calling this function."
         (hyrolo-add term glossary))
       ;; Connect wikiword version of term to the glossary definition
       (hywiki-add-referent (hywiki-string-to-wikiword term)
-                           (cons 'hywiki-add-glossary-entry term)))))
+                           (cons 'glossary-entry term)))))
 
 (defun hywiki-display-glossary-entry (_wikiword term)
   "Display any HyWiki glossary definition for TERM."

@@ -1,3 +1,8 @@
+2026-12-08  Bob Weiner  <rsw@gnu.org>
+
+* hywiki.el (hywiki-add-glossary-entry): Fix to make the type of
+    referent be 'glossary-entry' not 'hywiki-add-glossary-entry'.
+
 2026-12-07  Bob Weiner  <rsw@gnu.org>
 
 * hywiki.el (hywiki-display-org-roam-node): Use the referent value
