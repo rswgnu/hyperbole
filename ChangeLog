@@ -1,3 +1,7 @@
+2026-12-05  Bob Weiner  <rsw@gnu.org>
+
+* HY-NEWS.org: Fix a number of link typos.
+
 2026-11-29  Mats Lidell  <matsl@gnu.org>
 
 * Makefile (version): Check HY-NEWS.org is updated.
