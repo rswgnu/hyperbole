@@ -3,7 +3,7 @@
 ;; Author:       Mats Lidell
 ;;
 ;; Orig-Date:    18-May-24 at 23:59:48
-;; Last-Mod:      7-Dec-26 at 22:57:27 by Bob Weiner
+;; Last-Mod:      7-Dec-26 at 23:43:12 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -1572,6 +1572,8 @@ Note special meaning of `hywiki-allow-plurals-flag'."
                 ((hypb:require-package 'org-roam) => t)
 	        ((org-roam-node-read) => "node")
 	        ((org-roam-node-title "node") => "node-title")
+                ((org-roam-node-from-title-or-alias "node-title") => "node")
+                ((org-roam-node-open "node" *) => t)
                 )
         ;; Fake that `org-roam' package has been loaded for testing
         ;; consistency with mocked calls

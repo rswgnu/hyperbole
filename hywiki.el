@@ -1612,12 +1612,12 @@ calling this function."
   (let ((node-title (funcall 'org-roam-node-title (org-roam-node-read))))
     (hywiki-add-referent wikiword (cons 'org-roam-node node-title))))
 
-(defun hywiki-display-org-roam-node (_wikiword referent)
+(defun hywiki-display-org-roam-node (_wikiword referent-value)
   (hypb:require-package 'org-roam)
-  (org-roam-node-open (if (stringp (cdr referent))
-			  (org-roam-node-from-title-or-alias (cdr referent))
+  (org-roam-node-open (if (stringp referent-value)
+			  (org-roam-node-from-title-or-alias referent-value)
 			;; Older links were Org Roam nodes rather than titles
-			(cdr referent))
+			referent-value)
 		      (or (alist-get 'file org-link-frame-setup)
 			  (alist-get hpath:display-where hpath:display-where-alist))))
 

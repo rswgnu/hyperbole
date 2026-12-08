@@ -1,5 +1,14 @@
 2026-12-07  Bob Weiner  <rsw@gnu.org>
 
+* hywiki.el (hywiki-display-org-roam-node): Use the referent value
+    passed by 'hywiki-display-referent-type' and don't get its
+    'cdr' or that would trigger an error:
+    (wrong-type-argument listp "node-title") on the node's title string.
+  test/hywiki-tests.el (hywiki-tests--save-referent-org-roam-node-use-menu):
+    Add missing mocks needed in certain Emacs versions:
+      org-roam-node-from-title-or-alias
+      org-roam-node-open
+
 * hypb.el (hypb:ilog-record-this-command): Add to remove keymaps
     and closures from 'this-command' display when displaying key
     presses.
