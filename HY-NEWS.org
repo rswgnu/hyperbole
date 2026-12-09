@@ -2,6 +2,21 @@
 				 by Bob Weiner
 
 ========================================================================
+*                                   V9.3.4
+========================================================================
+
+** DOCUMENTATION  (See "README.md").
+
+  *** Copy Code: Make copy buttons work in Info and HTML versions of
+      the Hyperbole Manual.
+
+** KOUTLINER  (See [[(hyperbole)Koutliner]]).
+
+  *** hyrolo-kotl-mode: Add this simplified Koutliner emulation mode
+      for use in the HyRolo match buffer so Koutline entries are
+      handled properly just as Org and Markdown ones are.
+
+========================================================================
 *                                   V9.3.3
 ========================================================================
 
