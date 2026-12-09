@@ -3,7 +3,7 @@
 ;; Author:       Bob Weiner
 ;;
 ;; Orig-Date:     7-Jun-89 at 22:08:29
-;; Last-Mod:      8-Dec-26 at 16:28:20 by Bob Weiner
+;; Last-Mod:      9-Dec-26 at 09:18:33 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -58,45 +58,42 @@
 ;;; Public declarations
 ;;; ************************************************************************
 
-(declare-function google-contacts  "ext:google-contacts")
+(declare-function find-library-name "find-func")
 (declare-function google-contacts-add-margin-to-text "ext:google-contacts")
 (declare-function google-contacts-build-node-list "ext:google-contacts")
 (declare-function google-contacts-data  "ext:google-contacts")
+(declare-function google-contacts  "ext:google-contacts")
 (declare-function google-contacts-make-buffer "ext:google-contacts")
 (declare-function google-contacts-margin-element "ext:google-contacts")
 (declare-function google-contacts-oauth-token "ext:google-contacts")
-(declare-function kotl-mode:to-valid-position "kotl/kotl-mode")
-(declare-function org-fold-initialize "org-fold")
-(declare-function org-fold-core-set-folding-spec-property "org-fold")
-
-(declare-function outline-apply-default-state "outline")
-(declare-function xml-node-child-string "ext:google-contacts")
-(declare-function xml-node-get-attribute-type "ext:google-contacts")
-
-(declare-function find-library-name "find-func")
+(declare-function hbut:get-key-src "hbut")
 (declare-function hbut:to-key-src "hbut")
+(declare-function hmouse-pulse-line "hui-window")
+(declare-function hpath:expand-list "hpath")
+(declare-function hpath:find "hpath")
+(declare-function hpath:org-normalize-title "hpath")
+(declare-function hsys-org-format-heading "hywiki")
 (declare-function hui:hbut-act "hui")
 (declare-function ibut:at-p "hbut")
 (declare-function kcell-view:indent "kotl/kview")
 (declare-function kcell-view:level "kotl/kview")
-(declare-function kfill:fill-paragraph "kotl/kfill")
 (declare-function kfile:create "kotl/kfile")
 (declare-function kfile:is-p "kotl/kfile")
 (declare-function kfile:narrow-to-kcells "kotl/kfile")
 (declare-function kfile:read "kotl/kfile")
-(declare-function kvspec:activate "kotl/kvspec")
-(declare-function kview:create "kotl/kview")
-(declare-function kview:is-p "kotl/kview")
+(declare-function kfill:fill-paragraph "kotl/kfill")
 (declare-function kotl-mode:localize-variables "kotl/kotl-mode")
 (declare-function kotl-mode:setup-keymap "kotl/kotl-mode")
-
-(declare-function hmouse-pulse-line "hui-window")
-(declare-function hpath:find "hpath")
-(declare-function hpath:expand-list "hpath")
-(declare-function hpath:org-normalize-title "hpath")
-(declare-function hbut:get-key-src "hbut")
-(declare-function hsys-org-format-heading "hywiki")
+(declare-function kotl-mode:to-valid-position "kotl/kotl-mode")
+(declare-function kview:create "kotl/kview")
+(declare-function kview:is-p "kotl/kview")
+(declare-function kvspec:activate "kotl/kvspec")
+(declare-function org-fold-core-set-folding-spec-property "org-fold")
+(declare-function org-fold-initialize "org-fold")
 (declare-function org-outline-level "org")
+(declare-function outline-apply-default-state "outline")
+(declare-function xml-node-child-string "ext:google-contacts")
+(declare-function xml-node-get-attribute-type "ext:google-contacts")
 
 (defvar consult-preview-key)            ; "ext:consult.el"
 (defvar google-contacts-buffer-name)    ; "ext:google-contacts.el"
@@ -3794,8 +3791,8 @@ Use ripgrep (rg) if available; otherwise, use plain grep."
   (if (string-prefix-p (hyrolo-display-buffer-name) (buffer-name))
       (unless (and (boundp 'kotl-kview) (kview:is-p kotl-kview))
 	(kview:create (buffer-name))) ;; sets buffer-local `kotl-kview'
-    (let (version)
-      (if (setq version (kfile:is-p))
+    (let ((version (kfile:is-p)))
+      (if version
 	  (if (kview:is-p kotl-kview)
 	      ;; The buffer might have been widened for inspection, so
 	      ;; narrow to cells only.

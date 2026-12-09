@@ -3,7 +3,7 @@
 ;; Author:       Mats Lidell
 ;;
 ;; Orig-Date:    18-May-24 at 23:59:48
-;; Last-Mod:      7-Dec-26 at 23:43:12 by Bob Weiner
+;; Last-Mod:      9-Dec-26 at 09:24:36 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -1575,11 +1575,8 @@ Note special meaning of `hywiki-allow-plurals-flag'."
                 ((org-roam-node-from-title-or-alias "node-title") => "node")
                 ((org-roam-node-open "node" *) => t)
                 )
-        ;; Fake that `org-roam' package has been loaded for testing
-        ;; consistency with mocked calls
-        (let ((features (cons 'org-roam features)))
-          (should (hact 'kbd-key "C-u C-h hhc WikiReferent RET r"))
-          (hy-test-helpers:consume-input-events))))))
+               (should (hact 'kbd-key "C-u C-h hhc WikiReferent RET r"))
+               (hy-test-helpers:consume-input-events)))))
 
 (ert-deftest hywiki-tests--delete-parenthesised-char ()
   "Verify removing a char between parentheses only removes the char.

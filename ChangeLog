@@ -1,3 +1,8 @@
+2026-12-09  Bob Weiner  <rsw@gnu.org>
+
+* hyrolo.el (hyrolo-kotl-mode): Simplify 'let' and 'setq' into a
+    single 'let'.
+
 2026-12-08  Bob Weiner  <rsw@gnu.org>
 
 * kotl/kotl-mode.el (kotl-mode:localize-variables): Make a separate
@@ -32,7 +37,7 @@
     and closures from 'this-command' display when displaying key
     presses.
           (hypb:activate-interaction-log-mode): Call the above
-    as part of post-command-hook for each command when
+    function as part of post-command-hook for each command when
     'interaction-log-mode' is active.
 
 * hui-mini.el (hui:menu-set-this-command-keys): Add to properly encode
@@ -76,9 +81,8 @@
 2026-12-01  Bob Weiner  <rsw@gnu.org>
 
 * test/hywiki-tests.el (hywiki-tests--save-referent-org-roam-node-use-menu):
-    Enable this test when using an interactive Emacs.  Fake that
-   'org-roam' package has been loaded for testing consistency with
-   mocked calls.  Remove unused mock calls.
+    Enable this test when using an interactive Emacs.  Remove unused mock
+    calls.
 
 2026-11-30  Mats Lidell  <matsl@gnu.org>
 
