@@ -1,3 +1,89 @@
+2026-12-09  Bob Weiner  <rsw@gnu.org>
+
+* hyrolo.el (hyrolo-kotl-mode): Simplify 'let' and 'setq' into a
+    single 'let'.
+
+2026-12-08  Bob Weiner  <rsw@gnu.org>
+
+* kotl/kotl-mode.el (kotl-mode:localize-variables): Make a separate
+    function from these settings extracted from `kotl-mode' so can
+    be shared with `hyrolo-kotl-mode'.  Also add `track-eol' variable.
+  hyrolo.el (hyrolo-kotl-mode): Add call to above function.  Also
+    change `setq' to `setq-local' for rare times when
+    `kotl-mode:localize-variables' has not yet been defined.
+
+* kotl/kotl-mode.el (kotl-mode): Use 'bound-and-true-p' around
+    'kotl-mode-map' and 'kotl-mode-overriding-orgtbl-mode-map' to avoid
+    an edge case failure where the function `kotl-mode' has been defined
+    interactively but the `kotl-mode' library has not yet been loaded.
+  kotl/kotl-orgtbl.el (kotl-mode:setup-overriding-orgtbl-keymap): Make
+    this an autoload.
+
+* hywiki.el (hywiki-add-glossary-entry): Fix to make the type of
+    referent be 'glossary-entry' not 'hywiki-add-glossary-entry'.
+
+2026-12-07  Bob Weiner  <rsw@gnu.org>
+
+* hywiki.el (hywiki-display-org-roam-node): Use the referent value
+    passed by 'hywiki-display-referent-type' and don't get its
+    'cdr' or that would trigger an error:
+    (wrong-type-argument listp "node-title") on the node's title string.
+  test/hywiki-tests.el (hywiki-tests--save-referent-org-roam-node-use-menu):
+    Add missing mocks needed in certain Emacs versions:
+      org-roam-node-from-title-or-alias
+      org-roam-node-open
+
+* hypb.el (hypb:ilog-record-this-command): Add to remove keymaps
+    and closures from 'this-command' display when displaying key
+    presses.
+          (hypb:activate-interaction-log-mode): Call the above
+    function as part of post-command-hook for each command when
+    'interaction-log-mode' is active.
+
+* hui-mini.el (hui:menu-set-this-command-keys): Add to properly encode
+    keys for use as 'this-command-keys' and use it in 'hui:menu-act'
+    and 'hui:menu-choose'.  This fixes a problem with
+    `interaction-log-mode' where it would show Hyperbole menu keys as
+    {C - h SPC h SPC d SPC d} instead of {C-h h d d}.
+  hypb.el (hypb:ilog-record-this-command): Add this new :around advice
+    function to remove closure and keymap details from keystroke display
+    logs like 'interaction-log'.
+          (interaction-log-mode): Add and remove the above advice when this
+    mode is enabled or disabled, respectively.
+
+* hyrolo.el (hyrolo-set-major-mode): Fix bug visible when calling 'hydef'
+    where it switches to using *HyRolo* instead of *HyWiki Glossary*.
+    Save and restore the setting of hyrolo-display-buffer.
+            (hyrolo-get-entry): Set the display buffer buffer-locally
+    rather than using a 'let' binding; this removes the buffer-local
+    let-bound warning.
+  hywiki.el (hywiki-get-entry): Make the `hyrolo-display-buffer' setting
+    buffer local to prevent HyRolo from overriding it during major mode
+    changes.
+            (hywiki-add-glossary-entry): Force use of *HyWiki Glossary*
+    rather than *HyRolo*.
+
+* hyrolo.el (hyrolo-kotl-mode): Add mode-specific support for Koutline
+    entries in the HyRolo match buffer.
+            (hyrolo--cache-major-mode, hyrolo-normalize-mode-function):
+    Use 'hyrolo-kotl-mode' for match-buffer sections from Koutline files.
+
+2026-12-05  Bob Weiner  <rsw@gnu.org>
+
+* HY-NEWS.org: Fix a number of link typos.
+
+* hversion.el (id-info): Move point past any blank line between the header
+    and the node text start.
+
+* hyperbole.el (hyperbole-activate-button): Fix doc to note ibut check
+    precedes prog identifier check now.
+
+2026-12-01  Bob Weiner  <rsw@gnu.org>
+
+* test/hywiki-tests.el (hywiki-tests--save-referent-org-roam-node-use-menu):
+    Enable this test when using an interactive Emacs.  Remove unused mock
+    calls.
+
 2026-11-30  Mats Lidell  <matsl@gnu.org>
 
 * man/hyperbole.texi: Insert copy-button support from commit e9974c1.
@@ -17,7 +103,7 @@ V9.3.4 changes ^^^^:
 * Makefile (Commentary): Number release steps.
 
 * test/hywiki-tests.el (hywiki-tests--save-referent-keyseries-use-menu):
-    Uncomment test.
+    Uncomment test and fix key expressions.
 
 * hywiki.el (hywiki-cache-save): Mod time is per second accuracy; set
     dir mod time again here in case has crossed to the next second

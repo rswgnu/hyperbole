@@ -3,7 +3,7 @@
 ;; Author:       Bob Weiner
 ;;
 ;; Orig-Date:    10/18/2020
-;; Last-Mod:     20-Nov-26 at 10:59:44 by Bob Weiner
+;; Last-Mod:      8-Dec-26 at 16:17:54 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -131,6 +131,7 @@ If no previous line, exchange current with next line."
   (interactive "P")
   (hkey-either arg))
 
+;;;###autoload
 (defun kotl-mode:setup-overriding-orgtbl-keymap ()
   (condition-case err
       (progn

@@ -3,7 +3,7 @@
 ;; Author:       Bob Weiner
 ;;
 ;; Orig-Date:     7-Jun-89 at 22:08:29
-;; Last-Mod:     20-Nov-26 at 10:41:58 by Bob Weiner
+;; Last-Mod:      9-Dec-26 at 09:18:33 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -58,40 +58,49 @@
 ;;; Public declarations
 ;;; ************************************************************************
 
-(declare-function google-contacts  "ext:google-contacts")
+(declare-function find-library-name "find-func")
 (declare-function google-contacts-add-margin-to-text "ext:google-contacts")
 (declare-function google-contacts-build-node-list "ext:google-contacts")
 (declare-function google-contacts-data  "ext:google-contacts")
+(declare-function google-contacts  "ext:google-contacts")
 (declare-function google-contacts-make-buffer "ext:google-contacts")
 (declare-function google-contacts-margin-element "ext:google-contacts")
 (declare-function google-contacts-oauth-token "ext:google-contacts")
-(declare-function kotl-mode:to-valid-position "kotl/kotl-mode")
-(declare-function org-fold-initialize "org-fold")
-(declare-function org-fold-core-set-folding-spec-property "org-fold")
-
-(declare-function outline-apply-default-state "outline")
-(declare-function xml-node-child-string "ext:google-contacts")
-(declare-function xml-node-get-attribute-type "ext:google-contacts")
-
-(declare-function find-library-name "find-func")
+(declare-function hbut:get-key-src "hbut")
 (declare-function hbut:to-key-src "hbut")
+(declare-function hmouse-pulse-line "hui-window")
+(declare-function hpath:expand-list "hpath")
+(declare-function hpath:find "hpath")
+(declare-function hpath:org-normalize-title "hpath")
+(declare-function hsys-org-format-heading "hywiki")
 (declare-function hui:hbut-act "hui")
 (declare-function ibut:at-p "hbut")
 (declare-function kcell-view:indent "kotl/kview")
 (declare-function kcell-view:level "kotl/kview")
-
-(declare-function hmouse-pulse-line "hui-window")
-(declare-function hpath:find "hpath")
-(declare-function hpath:expand-list "hpath")
-(declare-function hpath:org-normalize-title "hpath")
-(declare-function hbut:get-key-src "hbut")
-(declare-function hsys-org-format-heading "hywiki")
+(declare-function kfile:create "kotl/kfile")
+(declare-function kfile:is-p "kotl/kfile")
+(declare-function kfile:narrow-to-kcells "kotl/kfile")
+(declare-function kfile:read "kotl/kfile")
+(declare-function kfill:fill-paragraph "kotl/kfill")
+(declare-function kotl-mode:localize-variables "kotl/kotl-mode")
+(declare-function kotl-mode:setup-keymap "kotl/kotl-mode")
+(declare-function kotl-mode:to-valid-position "kotl/kotl-mode")
+(declare-function kview:create "kotl/kview")
+(declare-function kview:is-p "kotl/kview")
+(declare-function kvspec:activate "kotl/kvspec")
+(declare-function org-fold-core-set-folding-spec-property "org-fold")
+(declare-function org-fold-initialize "org-fold")
 (declare-function org-outline-level "org")
+(declare-function outline-apply-default-state "outline")
+(declare-function xml-node-child-string "ext:google-contacts")
+(declare-function xml-node-get-attribute-type "ext:google-contacts")
 
 (defvar consult-preview-key)            ; "ext:consult.el"
 (defvar google-contacts-buffer-name)    ; "ext:google-contacts.el"
 (defvar hbut:source-prefix)             ; "hbut.el"
 (defvar hywiki-mode)                    ; "hywiki.el"
+(defvar kotl-mode-map)                  ; "kotl/kotl-mode.el"
+(defvar kotl-previous-mode)             ; "kotl/kotl-mode.el"
 (defvar org-agenda-buffer-tmp-name)     ; "org-agenda.el"
 (defvar org-directory)                  ; "org.el"
 (defvar org-mode-map)                   ; "org-keys.el"
@@ -898,8 +907,8 @@ below the matched one."
 
   (save-window-excursion
     (with-temp-buffer
-      (let ((hyrolo-display-buffer (current-buffer))
-	    found)
+      (setq-local hyrolo-display-buffer (current-buffer))
+      (let (found)
 	(save-excursion
 	  (setq found
 		(if (and (hsys-consult-active-p)
@@ -2688,17 +2697,19 @@ When found, return the match start position; otherwise, return nil."
       (setq found nil))
     (when found (match-beginning 0))))
 
-;; The *HyRolo* buffer uses `hyrolo-org-mode' and `hyrolo-markdown-mode'
-;; on Org and Markdown files that it reads to speed loading and
-;; searching.  This next function switches such buffers to their
-;; normal modes whenever they are displayed.
+;; The *HyRolo* buffer uses `hyrolo-org-mode', `hyrolo-markdown-mode',
+;; and `hyrolo-kotl-mode' on Org, Markdown and Koutline files to speed
+;; loading and searching.
+;;
+;; This next function switches such buffers to their normal modes
+;; whenever they are displayed.
 (defun hyrolo-normalize-mode-function (frame)
   "Switch *HyRolo* match buffer in FRAME to per entry mode for its file type."
   (with-selected-frame frame
     (walk-windows
      (lambda (window)
        (with-selected-window window
-	 (when (apply #'derived-mode-p '(hyrolo-markdown-mode hyrolo-org-mode))
+	 (when (apply #'derived-mode-p '(hyrolo-markdown-mode hyrolo-org-mode hyrolo-kotl-mode))
 	   ;; Display buffer before `normal-mode' triggers possibly
 	   ;; long-running font-locking
 	   (sit-for 0.1)
@@ -3721,6 +3732,94 @@ Use ripgrep (rg) if available; otherwise, use plain grep."
   ;; Expose hidden text as move into it
   (hyrolo-reveal-mode 1))
 
+;; Preserve the kview across major-mode switches in HyRolo buffers, so
+;; `hyrolo-kotl-mode' need not recreate it whenever the display buffer
+;; switches into a Koutline section or a source buffer's mode is reset
+;; by `hyrolo-set-major-mode'.
+(put 'kotl-kview 'permanent-local t)
+
+(define-derived-mode hyrolo-kotl-mode outline-mode "HyRoloKotl"
+  "Basic Koutline mode for use in HyRolo display match searches."
+  (require 'kotl-mode)
+  ;; Don't actually derive from `kotl-mode' to avoid its costly setup but set
+  ;; its parent mode property to kotl-mode so `derived-mode-p' checks will
+  ;; pass.
+  (put 'hyrolo-kotl-mode 'derived-mode-parent 'kotl-mode)
+  ;; Match `kotl-mode' so HyWiki never highlights WikiWords in Koutlines.
+  (put 'hyrolo-kotl-mode 'mode-class 'special)
+
+  (font-lock-mode -1) ;; Never font-lock in this mode to keep it fast
+
+  (setq-local hyrolo-entry-regexp (concat "^" kview:outline-regexp)
+	      hyrolo-hdr-and-entry-regexp (concat hyrolo-hdr-prefix-regexp hyrolo-entry-regexp)
+	      hyrolo-entry-group-number 2
+	      ;; `hyrolo-add' handles removing label prefix from
+	      ;; trailing-space grouping below
+	      hyrolo-entry-trailing-space-group-number 3
+	      outline-regexp hyrolo-hdr-and-entry-regexp
+	      outline-level #'hyrolo-outline-level)
+  (unless kotl-mode-map
+    (kotl-mode:setup-keymap))
+  (use-local-map kotl-mode-map)
+  (set-syntax-table text-mode-syntax-table)
+
+  ;; Ensure next settings are local to the `hyrolo-kotl-mode' buffer
+  ;; when a "kotl-mode" library with `kotl-mode:localize-variables' has been
+  ;; loaded.
+  (when (fboundp 'kotl-mode:localize-variables)
+    (kotl-mode:localize-variables))
+  (setq-local indent-line-function 'kotl-mode:indent-line
+	      indent-region-function 'indent-region-line-by-line
+	      indent-tabs-mode nil
+	      outline-isearch-open-invisible-function 'kotl-mode:isearch-open-invisible
+	      line-move-ignore-invisible 'keep-column
+	      local-abbrev-table text-mode-abbrev-table
+	      ;; These par* settings must be anchored to the bol since
+	      ;; kfill.el and `kotl-mode:fill-paragraph' use them in regexp
+	      ;; searches.
+	      paragraph-separate "^[ \t]*$\\|^\^L"
+	      paragraph-start "^[ \t]*$\\|^\^L"
+	      selective-display nil
+	      selective-display-ellipses t
+	      track-eol t)
+  (setq-local fill-paragraph-function #'kfill:fill-paragraph)
+  (hypb:add-to-invisibility-spec '(outline . t))
+
+  ;; Ensure a kview exists so cell levels can be computed.  In the
+  ;; HyRolo display buffer, create one from the displayed entry text;
+  ;; in a source buffer, read the koutline file if needed.
+  (if (string-prefix-p (hyrolo-display-buffer-name) (buffer-name))
+      (unless (and (boundp 'kotl-kview) (kview:is-p kotl-kview))
+	(kview:create (buffer-name))) ;; sets buffer-local `kotl-kview'
+    (let ((version (kfile:is-p)))
+      (if version
+	  (if (kview:is-p kotl-kview)
+	      ;; The buffer might have been widened for inspection, so
+	      ;; narrow to cells only.
+	      (kfile:narrow-to-kcells)
+	    (kfile:read (current-buffer)
+			(and (hypb:buffer-file-name) (file-exists-p (hypb:buffer-file-name)))
+			version)
+	    (kvspec:activate))
+	;; New koutline buffer or a foreign text buffer that must be
+	;; converted to koutline format.  Set `kotl-previous-mode' so
+	;; `kimport:copy-and-set-buffer' puts its import copy in
+	;; text-mode (as when `kotl-mode' converts a freshly loaded
+	;; file) rather than re-entering this mode on the copy.
+	(setq-local kotl-previous-mode 'fundamental-mode)
+	(kfile:create (current-buffer))
+	(kvspec:activate))))
+
+  (setq-local imenu-generic-expression
+	      (if (boundp 'outline-imenu-generic-expression)
+		  outline-imenu-generic-expression
+		(list (list nil (concat "^\\(?:" outline-regexp "\\).*$") 0))))
+  (remove-hook 'change-major-mode-hook #'outline-show-all t)
+  (remove-hook 'hack-local-variables-hook #'outline-apply-default-state t)
+
+  ;; Expose hidden text as move into it
+  (hyrolo-reveal-mode 1))
+
 (defun hyrolo-save-buffer (&optional hyrolo-buf)
   "Save optional HYROLO-BUF if changed and `hyrolo-save-buffers-after-use' is t.
 Default is current buffer.  Used, for example, after a rolo entry is killed."
@@ -3777,8 +3876,16 @@ This must be 1 or greater."
 
 (defun hyrolo-set-major-mode ()
   "Set current buffer's Hyperbole major mode according to its file type."
-  (funcall (or (hyrolo-major-mode-from-file-name buffer-file-name)
-	       (buffer-local-value 'major-mode (current-buffer)))))
+  ;; Save the HyRolo display buffer used and restore it so it is not
+  ;; overridden by major mode changes
+  (let ((display-buf (and (local-variable-p 'hyrolo-display-buffer)
+			  hyrolo-display-buffer)))
+    (funcall (or (hyrolo-major-mode-from-file-name buffer-file-name)
+		 (buffer-local-value 'major-mode (current-buffer))))
+    ;; A major mode kills local variables; keep the display buffer.
+    (when display-buf
+      (setq-local hyrolo-display-buffer display-buf))))
+
 
 (defun hyrolo-show-levels (levels-to-show)
   "Show only the first line of up to LEVELS-TO-SHOW of HyRolo matches.
@@ -4078,8 +4185,10 @@ Push (point-max) of `hyrolo-display-buffer' onto
     (unless (hash-table-p hyrolo--cache-major-mode-to-index-hasht)
       (hyrolo--cache-initialize))
     (let* ((src-buf-file-name (buffer-local-value 'buffer-file-name src-buf))
-	   (src-buf-major-mode (or (hyrolo-major-mode-from-file-name src-buf-file-name)
-				   (buffer-local-value 'major-mode src-buf)))
+	   (src-buf-major-mode (let ((mode (or (hyrolo-major-mode-from-file-name src-buf-file-name)
+					       (buffer-local-value 'major-mode src-buf))))
+				 ;; If a match buffer, use `hyrolo-kotl-mode'
+				 (if (eq mode 'kotl-mode) 'hyrolo-kotl-mode mode)))
 	   (src-buf-major-mode-name (symbol-name src-buf-major-mode))
 	   (src-buf-major-mode-index
 	    (gethash src-buf-major-mode-name hyrolo--cache-major-mode-to-index-hasht)))

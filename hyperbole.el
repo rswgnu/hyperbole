@@ -8,7 +8,7 @@
 ;; Maintainer:   Robert Weiner <rsw@gnu.org>
 ;;               Mats Lidell <matsl@gnu.org>
 ;; Created:      06-Oct-92 at 11:52:51
-;; Last-Mod:     30-Nov-26 at 17:53:24 by Mats Lidell
+;; Last-Mod:      7-Dec-26 at 23:27:23 by Bob Weiner
 ;; Released:     30-Nov-26
 ;; Version:      9.3.3
 ;; Keywords:     comm, convenience, files, frames, hypermedia, languages, mail, matching, mouse, multimedia, outlines, tools, wp
@@ -451,12 +451,11 @@ of the commands."
 ;;;###autoload
 (defun hyperbole-activate-button (label)
   "Activate a current buffer implicit/explicit button with LABEL.
-If LABEL is nil, find the label around point.  First try to match LABEL
-to a known programming identifier and jump to its definition.  If no
-such identifier is found, activate any implicit or explicit Hyperbole
-button at point.
+If LABEL is nil, find the label around point.  First try to activate any
+implicit or explicit Hyperbole button at point.  If none found, match
+LABEL to a known programming identifier and jump to its definition.
 
-Return non-nil if a button was activated, else nil.
+Return non-nil if a button or program identifier was activated, else nil.
 
 Add this function to `org-open-link-functions' for activation of
 Hyperbole buttons embedded within Org links."

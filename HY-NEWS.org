@@ -5,7 +5,7 @@
 *                                   V9.3.3
 ========================================================================
 
-** ACTION AND ASSIST KEYS  (See "(hyperbole)Smart Keys").
+** ACTION AND ASSIST KEYS  (See [[(hyperbole)Smart Keys]]).
 
 
   *** smart-org: In Org mode, with [[(hyperbole)Smart Key - Org Mode][`hsys-org-enable-smart-keys']] set to
@@ -282,7 +282,7 @@
       [[(hyperbole)Installation and Configuration]]: Update this section.
 
   *** Shorten naming of these manual sections:
-     [[(hyperbole)Tarball Install]] and [[(hyperbole)Package Installation]].
+     [[(hyperbole)Tarball Installation]] and [[(hyperbole)Package Installation]].
 
   *** Makefile (README.md): Now generated from [[README.in.md]] and includes
       a copy of "man/use-package" in the Installation section (which
@@ -403,7 +403,7 @@
   *** [[(hyperbole)Promoting and Demoting]]: Expand this Koutliner
       section with latest key bindings and Org table support.
 
-  *** [[(hyperbole)mplicit Button Types]]: Add new [[hbut-identifier]]
+  *** [[(hyperbole)Implicit Button Types]]: Add new [[hbut-identifier]]
       type to control ibut type prioritization for jumping to
       Hyperbole button symbols like [[hbut:current]].
 
@@ -696,8 +696,8 @@ NOTE: News for this release is unfinished.
        how to hide entries again.
 
   **** Ibut Menu: Document in the manual, notably the new Ibut/Create menu
-       item.  See [[(hyperbole)menu, Ibut/Create]].  For the Ibut/Link menu
-       item, see [[(hyperbole)menu, Ibut/Link]].
+       item.  See [[(hyperbole)menu item, Ibut/Create]].  For the Ibut/Link menu
+       item, see [[(hyperbole)menu item, Ibut/Link]].
 
   **** Implicit Button Types: Add doc for 'hib-python-traceback'
        and 'hyrolo-stuck-msg'.  See [[(hyperbole)Implicit Button Types]].
@@ -713,7 +713,7 @@ NOTE: News for this release is unfinished.
   **** Smart Key - Org Mode: Expanded with doc for more extensive behavior.
        See [[(hyperbole)Smart Key - Org Mode]].
 
-  *** README.md: Unify this as the only readme file and remove [[README]].
+  *** [[README.md]]: Unify this as the only readme file and remove README.
 
 
 ** EXPLICIT BUTTONS  (See [[(hyperbole)Explicit Buttons]]).
@@ -736,7 +736,7 @@ NOTE: News for this release is unfinished.
       (based on QUERTY keyboard layout) among windows in the selected frame.
       In Frame Control mode, move directionally among active frames.  These
       keys utilize and prompt to install the windmove and framemove packages
-      if not installed.  See [[(hyperbole)I/J/K/M]].
+      if not installed.  See [[(hyperbole)screen, I/J/K/M]].
 
 
 ** HYPERBOLE SYSTEM  (See [[(hyperbole)Introduction]]).
