@@ -10,7 +10,7 @@
 ;; Created:      06-Oct-92 at 11:52:51
 ;; Last-Mod:      7-Dec-26 at 23:27:23 by Bob Weiner
 ;; Released:     30-Nov-26
-;; Version:      9.3.3
+;; Version:      9.3.4
 ;; Keywords:     comm, convenience, files, frames, hypermedia, languages, mail, matching, mouse, multimedia, outlines, tools, wp
 ;; Package:      hyperbole
 ;; Package-Requires: ((emacs "28"))
