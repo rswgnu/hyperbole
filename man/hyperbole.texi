@@ -7,7 +7,7 @@
 @c Author:       Bob Weiner
 @c
 @c Orig-Date:     6-Nov-91 at 11:18:03
-@c Last-Mod:      7-Dec-26 at 23:28:44 by Bob Weiner
+@c Last-Mod:      9-Dec-26 at 10:35:40 by Bob Weiner
 
 @c %**start of header (This is for running Texinfo on a region.)
 @setfilename hyperbole.info
@@ -30,10 +30,10 @@
 @set txicodequoteundirected
 @set txicodequotebacktick
 
-@set UPDATED December 7, 2026
+@set UPDATED December 9, 2026
 @set UPDATED-MONTH December 2026
-@set EDITION 9.3.3
-@set VERSION 9.3.3
+@set EDITION 9.3.4
+@set VERSION 9.3.4
 
 @ifnotinfo
 @macro bkbd {arg}
@@ -171,7 +171,7 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</P>
 
 <PRE>
 Edition @value{EDITION}
-Printed December 7, 2026.
+Printed December 9, 2026.
 
   Published by the Free Software Foundation, Inc.
   Author:    Bob Weiner
@@ -213,7 +213,7 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 
 @example
 Edition @value{EDITION}
-December 7, 2026 @c AUTO-REPLACE-ON-SAVE
+December 9, 2026 @c AUTO-REPLACE-ON-SAVE
 
 
   Published by the Free Software Foundation, Inc.

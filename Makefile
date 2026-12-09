@@ -3,7 +3,7 @@
 # Author:       Bob Weiner
 #
 # Orig-Date:    15-Jun-94 at 03:42:38
-# Last-Mod:     30-Nov-26 at 17:35:12 by Mats Lidell
+# Last-Mod:      9-Dec-26 at 10:55:25 by Bob Weiner
 #
 # Copyright (C) 1994-2026  Free Software Foundation, Inc.
 # See the file HY-COPY for license information.
@@ -74,11 +74,12 @@
 #                   1.  Create a new branch from master, e.g. pre-9.3.3
 #                   2.  If any distribution file names have changed, email ELPA maintainer and update Hyperbole
 #                       Hyperbole melpa recipe before doing anything else.
-#                   3.  M-x hypb-release-update-version (Update all version strings except in Hyperbole.el)
+#                   3.  Update all version strings except in Hyperbole.el:
+#                         M-x hypb-release-update-version RET
 #                   4.  make doc
-#                   5.  make version
+#                   5.  make version    # Should produce nothing but blank output
 #                   6.  make pkg        # Eyeball that it looks right
-#                   7.  Commit and push all updates to master
+#                   7.  Commit locally, make a PR to master and complete
 #                   8.  make release - Creates release branch, updates package version header,
 #                       creates a PR with the changes for review and does all of the Post-release steps.
 #               ----
@@ -147,7 +148,7 @@
 
 # This ver setup won't work under any make except GNU make, so set it manually.
 #HYPB_VERSION = "`head -3 hversion.el | tail -1 | sed -e 's/.*|\(.*\)|.*/\1/'`"
-HYPB_VERSION = 9.3.3
+HYPB_VERSION = 9.3.4
 
 # Emacs executable used to byte-compile .el files into .elc's.
 # To override which executable is used from the commandline, do something like this:
