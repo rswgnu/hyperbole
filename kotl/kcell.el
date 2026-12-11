@@ -3,7 +3,7 @@
 ;; Author:       Bob Weiner
 ;;
 ;; Orig-Date:     1-May-93
-;; Last-Mod:      5-Oct-26 at 15:40:43 by Bob Weiner
+;; Last-Mod:     11-Dec-26 at 01:53:10 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -151,6 +151,7 @@ Augment capabilities not yet implemented and ignored for now:
 	       cell-ref)))
 	  ((stringp cell-ref)
 	   (let (kviewspec
+                 found
 		 relative-id-string
 		 idstamp-string)
 	     ;; Remove whitespace and any comma
@@ -181,9 +182,18 @@ Augment capabilities not yet implemented and ignored for now:
 		       (setq  relative-id-string (match-string 1 cell-ref))
 		       (save-excursion
 			 (goto-char (point-min))
-			 (when (re-search-forward (concat "^[ \t]*" (regexp-quote relative-id-string)
-							  (regexp-quote (kview:label-separator kotl-kview)))
-						  nil t)
+                         ;; May have to skip past visual matches that do not
+                         ;; have cell properties after the label, e.g. if a
+                         ;; cell contains a numbered list with initial text
+                         ;; of "3. ", that will look like a relative id but
+                         ;; will not contain the cell's properties.
+			 (while (and (setq found (re-search-forward
+                                                  (concat "^[ \t]*" (regexp-quote relative-id-string)
+					                  (regexp-quote (kview:label-separator kotl-kview)))
+				                  nil t))
+                                     (not (kproperty:get (1- (point)) 'kcell)))
+                           (setq found nil))
+                         (when found
 			   (setq idstamp-string (kcell-view:idstamp))
 			   ;; Validate that idstamp value exists, else return nil
 			   (when (kproperty:position 'idstamp (string-to-number idstamp-string))

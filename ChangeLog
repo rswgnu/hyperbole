@@ -1,3 +1,50 @@
+2026-12-11  Bob Weiner  <rsw@gnu.org>
+
+* hversion.el (hyperb:release-version): Add function to return
+    the commit-level Hyperbole release version string.
+              (hyperb:release): Store the above in this constant.
+  hypb.el (hypb:configuration): Use above variable when set in
+    preference to the version triplet, 'hyperb:version'.
+
+* kotl/kcell.el (kcell:ref-to-id): When given a relative id, skip
+    past any list items that look like cell relative ids but lack
+    the cell properties.  This fixes an issue where a relative
+    link jumps to the wrong cell.
+
+2026-12-10  Bob Weiner  <rsw@gnu.org>
+
+* kotl/kotl-mode.el (kotl-mode:example): When refreshing example
+    file, also refresh any existing EXAMPLE.kotl buffer after
+    saving it
+
+* hywiki.el (hywiki-get-page-file, hywiki-get-existing-page-file):
+    Don't call 'make-directory' if it already exists.  Avoids a
+    potential error trigger.
+
+2026-12-09  Bob Weiner  <rsw@gnu.org>
+
+* hbut.el (ebut:program, ibut:program): Fix to allow only fboundp
+    symbols for actypes, not lambdas or closures, as low-level button
+    data code expects a symbol.
+
+* hywiki.el (hywiki-add-org-roam-node): Error if run in batch mode
+    when not running an ert test.  This prevents interactive prompting
+    in batch.  Tests work due to mocking the reads that the function
+    normally pefrorms.
+
+* hypb.el (hypb:ask-to-install-package-flag): Add note to doc that
+    this is ignored in batch mode; there packages are automatically
+    installed.
+          (hypb:package-el-install): Add 'noninteractive' check to
+    ignore above flag when in batch mode.
+
+* kotl/kotl-mode.el (kotl-mode:assist-key): Use functionp instead of
+    fboundp to allow use of lambda functions in addition to symbols.
+
+========================================================================
+V9.3.5 changes ^^^^:
+========================================================================
+
 2026-12-09  Bob Weiner  <rsw@gnu.org>
 
 * hyrolo.el (hyrolo-kotl-mode): Simplify 'let' and 'setq' into a
@@ -3344,7 +3391,7 @@ y    wikiword and the referent-value as args.
     is non-nil since range may be '(nil <point> <point>) when a cached entry is
     found.
             (hywiki-get-page-files): Fix to test whether 'hywiki-directory' exists
-    before calling 'make-directory' to avoid its call to 'make-directory-insernal'
+    before calling 'make-directory' to avoid its call to 'make-directory-internal'
     triggering an error when debugging.
 
 2026-03-24  Bob Weiner  <rsw@gnu.org>
