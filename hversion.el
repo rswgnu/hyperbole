@@ -4,7 +4,7 @@
 ;; Maintainer:   Bob Weiner, Mats Lidell
 ;;
 ;; Orig-Date:     1-Jan-94
-;; Last-Mod:     11-Dec-26 at 16:53:03 by Bob Weiner
+;; Last-Mod:     11-Dec-26 at 17:44:16 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -38,10 +38,9 @@ PACKAGE may be a symbol or a string."
   (when (stringp package)
     (setq package (intern package)))
   (unless (symbolp package)
-    (error "(hypb:require-package): package must be a symbol or string, not '%s'" package))
+    (error "(hyperb:release-version): package must be a symbol or string, not '%s'" package))
 
-  (when (and package (or (featurep package)
-			 (and noninteractive (hypb:require-package package))))
+  (when (and package (featurep package))
     (let* ((desc (cadr (assq package package-alist)))
 	   (release-version (when desc (package-desc-full-name desc))))
       (when release-version
