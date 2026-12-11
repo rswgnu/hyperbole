@@ -4,7 +4,7 @@
 ;; Maintainer:   Bob Weiner, Mats Lidell
 ;;
 ;; Orig-Date:     1-Jan-94
-;; Last-Mod:      9-Dec-26 at 10:35:16 by Bob Weiner
+;; Last-Mod:     11-Dec-26 at 16:53:03 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -32,9 +32,27 @@
 (declare-function br-in-browser "hpath")
 (declare-function hpath:display-buffer "hpath")
 
+(defun hyperb:release-version (package)
+  "Return the PACKAGE release version string from an installed package archive.
+PACKAGE may be a symbol or a string."
+  (when (stringp package)
+    (setq package (intern package)))
+  (unless (symbolp package)
+    (error "(hypb:require-package): package must be a symbol or string, not '%s'" package))
+
+  (when (and package (or (featurep package)
+			 (and noninteractive (hypb:require-package package))))
+    (let* ((desc (cadr (assq package package-alist)))
+	   (release-version (when desc (package-desc-full-name desc))))
+      (when release-version
+	(substring release-version (1+ (string-search "-" release-version)))))))
+
 ;;; ************************************************************************
 ;;; Public variables
 ;;; ************************************************************************
+
+(defconst hyperb:release (hyperb:release-version 'hyperbole)
+  "Store version of installed Hyperbole package release; nil if none.")
 
 (defconst hyperb:version "9.3.4" "GNU Hyperbole revision number.")
 
