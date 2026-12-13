@@ -3,7 +3,7 @@
 ;; Author:       Bob Weiner
 ;;
 ;; Orig-Date:    21-Apr-24 at 22:41:13
-;; Last-Mod:      8-Dec-26 at 00:32:46 by Bob Weiner
+;; Last-Mod:     10-Dec-26 at 16:53:39 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -1602,8 +1602,16 @@ Use `hywiki-get-referent' to determine whether WIKIWORD exists prior to
 calling this function."
   (interactive (list (or (hywiki-word-at)
 			 (hywiki-word-read-new "Add/Edit HyWikiWord: "))))
+  ;; Error if this function is called in batch mode unless running a test;
+  ;; cannot read a node name while in batch mode.  Test cases mock the read,
+  ;; so should not error.
+  (when (and noninteractive
+             (not (hyperb:stack-frame '(ert-run-test))))
+    (error "(hywiki-add-org-roam-node): Run in an interactive Emacs or   test, not in batch"))
+
   ;; Require only if the package has already been installed
   (hypb:require-package 'org-roam)
+
   ;; The `funcall' in next line and single quote in front of
   ;; `org-roam-node-title' prevent the byte-compiler from inlining the
   ;; expression which when the `org-roam' package has not been installed
@@ -2811,7 +2819,8 @@ REFERENCE should not contain a directory and may have or may omit
 
 Checks only that REFERENCE is not nil, not an empty string and does
 not contain a directory path or returns nil."
-  (make-directory hywiki-directory t)
+  (unless (file-directory-p hywiki-directory)
+    (make-directory hywiki-directory t))
   (unless (or (null reference)
               (eq reference t) ;; HyWikiWord spec
               (string-empty-p reference)
@@ -2842,7 +2851,8 @@ the result might be: \"/users/me/hywiki/WikiWord.org#section\".
 
 Check only that REFERENCE is not nil, not an empty string and does
 not contain a directory path or return nil."
-  (make-directory hywiki-directory t)
+  (unless (file-directory-p hywiki-directory)
+    (make-directory hywiki-directory t))
   (if (and (stringp reference) (file-readable-p reference))
       reference
     (unless (or (null reference) (string-empty-p reference)

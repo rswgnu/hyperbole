@@ -3,7 +3,7 @@
 ;; Author:       Bob Weiner
 ;;
 ;; Orig-Date:     6-Oct-91 at 03:42:38
-;; Last-Mod:      7-Dec-26 at 18:53:34 by Bob Weiner
+;; Last-Mod:     11-Dec-26 at 16:52:54 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -116,7 +116,8 @@ delimiter."
   :group 'hyperbole-commands)
 
 (defcustom hypb:ask-to-install-package-flag t
-  "Non-nil means `hypb:require-package' queries the user before installing it."
+  "Non-nil means `hypb:require-package' queries the user before installing it.
+Ignored in batch mode where packages are automatically installed instead."
   :type 'boolean
   :group 'hyperbole-commands)
 
@@ -420,7 +421,7 @@ Use optional OUT-BUF if present, else the current buffer."
                                (native-comp-available-p))
                           "with native comp"
                         "")
-                      hyperb:version))
+                      (or hyperb:release hyperb:version)))
       (when (and (boundp 'br-version) (stringp br-version))
 	(insert (format "\tOO-Browser:  %s\n" br-version)))
       (when (and (boundp 'system-configuration) (stringp system-configuration))
@@ -1258,9 +1259,11 @@ version required."
 
 (defun hypb:package-el-install (package)
   "Install PACKAGE symbol using the default package manager `package.el'.
-If `hypb:ask-to-install-package-flag' is non-nil query user if package should
-be installed."
-  (when (or (not hypb:ask-to-install-package-flag)
+If `hypb:ask-to-install-package-flag' is non-nil in an interactive Emacs,
+query the user whether a package should be installed; install automatically
+in batch mode."
+  (when (or noninteractive
+            (not hypb:ask-to-install-package-flag)
             (y-or-n-p (format "Install `%s' to enable this feature? " package)))
     (let ((compatible-version (hypb:package-compatible package)))
       (when (stringp compatible-version)

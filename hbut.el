@@ -3,7 +3,7 @@
 ;; Author:       Bob Weiner
 ;;
 ;; Orig-Date:    18-Sep-91 at 02:57:09
-;; Last-Mod:     27-Nov-26 at 23:09:11 by Bob Weiner
+;; Last-Mod:      9-Dec-26 at 17:07:33 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -599,8 +599,7 @@ For interactive creation, use `hui:ebut-create' instead."
 	    (hattr:set 'hbut:current 'categ 'explicit)
 	    (hattr:set 'hbut:current 'loc (hui:key-src but-buf))
 	    (hattr:set 'hbut:current 'dir (hui:key-dir but-buf))
-            (if (or (and actype-sym (fboundp actype-sym))
-		    (functionp actype))
+            (if (and (symbolp actype-sym) (fboundp actype-sym))
 		(hattr:set 'hbut:current 'actype actype)
 	      (error "(%s)" actype))
 	    (hattr:set 'hbut:current 'args args)
@@ -2873,8 +2872,7 @@ For interactive creation, use `hui:ibut-create' instead."
 	(hattr:set 'hbut:current 'categ 'implicit)
 	(hattr:set 'hbut:current 'loc (hui:key-src but-buf))
 	(hattr:set 'hbut:current 'dir (hui:key-dir but-buf))
-	(if (or (and actype-sym (fboundp actype-sym))
-		(functionp actype))
+        (if (and (symbolp actype-sym) (fboundp actype-sym))
 	    (hattr:set 'hbut:current 'actype actype)
 	  (error "Actype arg must be a bound symbol (not a string): %S" actype))
 	(hattr:set 'hbut:current 'args args)

@@ -3,7 +3,7 @@
 ;; Author:       Bob Weiner
 ;;
 ;; Orig-Date:    6/30/93
-;; Last-Mod:      8-Dec-26 at 16:23:16 by Bob Weiner
+;; Last-Mod:     10-Dec-26 at 23:01:12 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -364,7 +364,8 @@ Hyperbole EXAMPLE."
   (when (and current-prefix-arg (called-interactively-p 'interactive))
     (setq replace-flag t))
   (let (personal-example
-	original-example)
+	original-example
+        personal-buf)
     (unless (stringp example)
       (setq example "EXAMPLE.kotl"))
     (when (file-directory-p example)
@@ -375,14 +376,19 @@ Hyperbole EXAMPLE."
 	  (setq personal-example example
 		example (file-name-nondirectory example))
 	(setq personal-example (expand-file-name example "~/"))))
-    (setq original-example (expand-file-name example (expand-file-name "kotl/" hyperb:dir)))
+    (setq original-example (expand-file-name example (expand-file-name "kotl/" hyperb:dir))
+          personal-buf (get-file-buffer personal-example))
     (when (or replace-flag
 	      (file-newer-than-file-p original-example personal-example))
+      (when personal-buf
+        (with-current-buffer personal-buf
+          (save-buffer))
+        (kill-buffer personal-buf))
       (when (file-exists-p personal-example)
 	;; Save personally edited one and use the newer Hyperbole Example file
 	(rename-file personal-example (expand-file-name (concat "SAVED-" example) "~/") t)))
     (cond ((get-file-buffer personal-example)
-	   (switch-to-buffer (get-file-buffer personal-example)))
+	   (switch-to-buffer personal-buf))
 	  ((file-readable-p personal-example)
 	   (find-file personal-example))
 	  ;; Create a new personal-example file
@@ -2867,7 +2873,7 @@ If assist-key is pressed:
 	     ;; show attributes for tree at point.
 	     (kotl-mode:cell-help (kcell-view:label) (or current-prefix-arg 2)))
 	    (t ;; Within a cell line (not at the end of line).
-             (when (fboundp kotl-mode:assist-key-default-function)
+             (when (functionp kotl-mode:assist-key-default-function)
 	       (funcall kotl-mode:assist-key-default-function))))
     (kotl-mode:to-valid-position)))
 

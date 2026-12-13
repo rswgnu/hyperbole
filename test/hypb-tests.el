@@ -3,7 +3,7 @@
 ;; Author:       Mats Lidell <matsl@gnu.org>
 ;;
 ;; Orig-Date:     5-Apr-21 at 18:53:10
-;; Last-Mod:     14-Oct-26 at 12:37:58 by Bob Weiner
+;; Last-Mod:     13-Dec-26 at 12:45:06 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -109,15 +109,29 @@ See Emacs bug#74042 related to usage of texi2any."
 
 (ert-deftest hypb--package-el-install ()
   "Verify `hypb:package-el-install'."
-  (let ((hypb:ask-to-install-package-flag t))
+  (let ((noninteractive nil)
+        (hypb:ask-to-install-package-flag t))
     (with-mock
-      (mock (y-or-n-p *) => nil)
-      (hypb:package-el-install 'hypb-dummy-package-name)))
-  (let* ((hypb:ask-to-install-package-flag nil)
-         (err (should-error (hypb:package-el-install 'hypb-dummy-package-name) :type 'error)))
-    ;;FIXME: Emacs-28 includes a '-' when there is no version
-    ;;number. Can be removed when we drop support for Emacs 28.
-    (should (string-match-p (rx "Package " punct "hypb-dummy-package-name" (optional "-") punct " is unavailable") (cadr err)))))
+      (stub y-or-n-p => nil)
+      (should-not (hypb:package-el-install 'hypb-dummy-package-name))))
+  (let ((noninteractive nil)
+        (hypb:ask-to-install-package-flag nil))
+    (with-mock
+      (mock (hypb:package-compatible 'hypb-dummy-package-name) => t)
+      (let ((err (should-error (hypb:package-el-install 'hypb-dummy-package-name) :type 'error)))
+        ;;FIXME: Emacs-28 includes a '-' when there is no version
+        ;;number. Can be removed when we drop support for Emacs 28.
+        (should (string-match-p (rx "Package " punct "hypb-dummy-package-name"
+                                    (optional "-") punct " is unavailable")
+                                (cadr err)))))
+    (with-mock
+      (mock (hypb:package-compatible 'hypb-dummy-package-name) => "1.2.3")
+      (let ((err (should-error
+                  (hypb:package-el-install 'hypb-dummy-package-name)
+                  :type 'error)))
+        (should (string-match-p (rx "Required package " (* anything)
+                                    "; requires Emacs 1.2.3")
+                                (cadr err)))))))
 
 (ert-deftest hypb--notify-manual-install-needed ()
   "Verify `hypb:notify-manual-install-needed'.
