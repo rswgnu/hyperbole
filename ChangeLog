@@ -1,3 +1,8 @@
+2026-12-13  Bob Weiner  <rsw@gnu.org>
+
+* test/hypb-tests.el (hypb--package-el-install): Test ix from
+    Mats to match changes made to 'hypb:package-el-install'.
+
 2026-12-11  Bob Weiner  <rsw@gnu.org>
 
 * hversion.el (hyperb:release-version): Add function to return
