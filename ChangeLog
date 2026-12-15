@@ -1,3 +1,11 @@
+2026-12-14  Bob Weiner  <rsw@gnu.org>
+
+* hui-mouse.el (smart-ert-results): Change this from a defalias
+    to a function to include a doc string, so eldoc does not
+    raise an error when the 'ert-results' package is not installed.
+    Also, produce a clear error if this function is ever called
+    without the package installed.
+
 2026-12-13  Bob Weiner  <rsw@gnu.org>
 
 * test/hypb-tests.el (hypb--package-el-install): Test ix from
