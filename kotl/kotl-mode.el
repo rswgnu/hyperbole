@@ -3,11 +3,11 @@
 ;; Author:       Bob Weiner
 ;;
 ;; Orig-Date:    6/30/93
-;; Last-Mod:     10-Dec-26 at 23:01:12 by Bob Weiner
+;; Last-Mod:     15-Dec-26 at 16:29:25 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
-;; Copyright (C) 1993-2025  Free Software Foundation, Inc.
+;; Copyright (C) 1993-2026  Free Software Foundation, Inc.
 ;; See the "../HY-COPY" file for license information.
 ;;
 ;; This file is part of GNU Hyperbole.
@@ -1132,7 +1132,7 @@ Optional prefix ARG is used as a flag or a numeric argument depending on
 its value.
 
 When `kotl-mode:tab-flag' is:
-  \\='cycle: cycle views of parts of the outline;
+  \\='cycle:    cycle views of parts of the outline;
   nil:       demote trees a maximum of ARG levels;
   t:         indent or tab over by ARG tab stops.
 Use {C-c [} to toggle its value between `cycle' and nil.
@@ -1218,7 +1218,10 @@ documentation string for valid settings."
                            (kotl-mode:beginning-of-line)
                            (kotl-mode:bocp))
                          (not (eq kotl-mode:emulate-tab 'exc-hl-bol))))
-                (if (eq kotl-mode:tab-flag 'cycle)
+                (if (or (eq kotl-mode:tab-flag 'cycle)
+                        ;; Let `arg' override `kotl-mode:tab-flag' if set to
+                        ;; 'cycle for programmatic/testing use
+                        (eq arg 'cycle))
                     ;; Cycle through views of the tree rooted at point
                     (kotl-mode:cycle-locally)
                   ;; Demote tree rooted at point up to ARG levels
@@ -1508,7 +1511,10 @@ documentation string for valid settings."
                            (kotl-mode:beginning-of-line)
                            (kotl-mode:bocp))
                          (not (eq kotl-mode:emulate-tab 'exc-hl-bol))))
-                (if (eq kotl-mode:tab-flag 'cycle)
+                (if (or (eq kotl-mode:tab-flag 'cycle)
+                        ;; Let `arg' override `kotl-mode:tab-flag' if set to
+                        ;; 'cycle for programmatic/testing use
+                        (eq arg 'cycle))
                     ;; Cycle through whole outline views
                     (kotl-mode:cycle-globally)
                   ;; Promote tree rooted at point up to ARG levels
@@ -1540,8 +1546,9 @@ documentation string for valid settings."
   "Kill up to and including prefix ARG'th occurrence of CHAR.
 Goes backward if ARG is negative; error if CHAR not found."
   (interactive "*p\ncZap to char within current cell: ")
-  (kcell-view:operate
-   (lambda () (zap-to-char arg char))))
+  (save-restriction
+    (narrow-to-region (kcell-view:start) (kcell-view:end-contents))
+    (zap-to-char arg char)))
 
 ;;; ------------------------------------------------------------------------
 ;;; Editing across kotls
