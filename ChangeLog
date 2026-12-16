@@ -1,5 +1,10 @@
 2026-12-15  Bob Weiner  <rsw@gnu.org>
 
+* hversion.el (require 'package): Add for symbols required by
+    'hyperb:release-version'.
+  hui.el (hkey-set-key, hui:original-completion-kill-region): Add missing
+    `declare-function's.
+
 * kotl/kotl-mode.el (kotl-mode:tab-command, kotl-mode:untab-command): If
     arg = 'cycle, do the same as if 'kotl-mode:tab-flag' were 'cycle; use
     for testing or programmatic control.

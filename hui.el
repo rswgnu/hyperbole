@@ -3,7 +3,7 @@
 ;; Author:       Bob Weiner
 ;;
 ;; Orig-Date:    19-Sep-91 at 21:42:03
-;; Last-Mod:     15-Dec-26 at 19:16:12 by Bob Weiner
+;; Last-Mod:     15-Dec-26 at 22:37:13 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -44,10 +44,12 @@
 (declare-function bookmark-bmenu-bookmark "bookmark")
 (declare-function eww-current-url "eww")
 (declare-function eww-links-at-point "eww")
+(declare-function hkey-set-key "hyperbole")
 (declare-function hsys-denote-file-at-p "hsys-denote")
 (declare-function hsys-denote-link-at-p "hsys-denote")
 (declare-function hui-register-struct-at-point "hui-register")
 (declare-function hui:menu-choose "hui-mini")
+(declare-function hui:original-completion-kill-region nil)
 (declare-function hui:original-kill-region nil)
 (declare-function hui:original-kill-ring-save nil)
 (declare-function hywiki-get-buffer-page-name "hywiki")
