@@ -3,7 +3,7 @@
 ;; Author:       Bob Weiner
 ;;
 ;; Orig-Date:    6/30/93
-;; Last-Mod:     15-Dec-26 at 16:36:11 by Bob Weiner
+;; Last-Mod:     15-Dec-26 at 19:08:32 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -691,7 +691,8 @@ level."
     new-cell))
 
 (defun kview:beginning-of-actual-line ()
-  "Go to the beginning of the current line whether collapsed or not."
+  "Go to the beginning of the current line whether collapsed or not.
+Return resulting point."
   (when (re-search-backward "[\n\r]" nil 'move)
     (forward-char 1))
   (point))

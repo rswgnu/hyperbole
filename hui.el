@@ -3,7 +3,7 @@
 ;; Author:       Bob Weiner
 ;;
 ;; Orig-Date:    19-Sep-91 at 21:42:03
-;; Last-Mod:     15-Dec-26 at 12:16:17 by Bob Weiner
+;; Last-Mod:     15-Dec-26 at 19:16:12 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -1806,14 +1806,14 @@ With a prefix argument, also delete the button text between the delimiters."
 This must be done globally, rather than in Hyperbole's global minor
 mode, so that major modes can replace these commands with their own
 without Hyperbole overriding them."
-    ;; Older versions of Hyperbole would Override {C-w} and {M-w}
-    ;; in `hyperbole-mode-map' but now do it globally when `hyperbole-mode'
-    ;; is enabled and disabled, so that major modes can also override
-    ;; these bindings.  Below, ensure there are no left over minor-mode
-    ;; bindings of these commands.
-    (hkey-set-key [remap completion-kill-region] nil)
-    (hkey-set-key [remap kill-region]            nil)
-    (hkey-set-key [remap kill-ring-save]         nil)
+  ;; Older versions of Hyperbole would Override {C-w} and {M-w}
+  ;; in `hyperbole-mode-map' but now do it globally when `hyperbole-mode'
+  ;; is enabled and disabled, so that major modes can also override
+  ;; these bindings.  Below, ensure there are no left over minor-mode
+  ;; bindings of these commands.
+  (hkey-set-key [remap completion-kill-region] nil)
+  (hkey-set-key [remap kill-region]            nil)
+  (hkey-set-key [remap kill-ring-save]         nil)
 
   ;; First save original versions of these functions
   ;; Then replace the `symbol-function' with the Hyperbole versions
