@@ -3,11 +3,11 @@
 ;; Author:       Bob Weiner
 ;;
 ;; Orig-Date:    15-Nov-93 at 11:57:05
-;; Last-Mod:     31-Jul-25 at 20:37:32 by Mats Lidell
+;; Last-Mod:     15-Dec-26 at 14:20:31 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
-;; Copyright (C) 1993-2024  Free Software Foundation, Inc.
+;; Copyright (C) 1993-2026  Free Software Foundation, Inc.
 ;; See the "../HY-COPY" file for license information.
 ;;
 ;; This file is part of GNU Hyperbole.
@@ -44,7 +44,7 @@ optional argument, CHILDREN-FLAG, which when non-nil means insert imported cells
 as the initial set of children of the current cell, if any.
 
    `outline-mode'  - imported as an Emacs outline whose entries begin with
-                     asterisks; 
+                     asterisks;
    .kot
    .kotl           - imported as a structured koutline
 
@@ -706,7 +706,7 @@ Return a cons of MAX-POS and COUNT."
       ;;
       ;; Current buffer returns to `import-from' here.
       (goto-char end)
-      
+
       ;;
       ;; Handle each sub-level through recursion.
       (when subtree-p

@@ -3,7 +3,7 @@
 ;; Author:       Mats Lidell <matsl@gnu.org>
 ;;
 ;; Orig-Date:    18-May-21 at 22:14:10
-;; Last-Mod:     22-Nov-26 at 22:33:22 by Mats Lidell
+;; Last-Mod:     15-Dec-26 at 15:37:12 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -1113,13 +1113,13 @@ optional DEPTH the number of sub cells are created to that depth."
     (make-kotl-mode-tests--func :func #'kotl-mode:show-all)
     (make-kotl-mode-tests--func :func #'kotl-mode:show-tree)
     (make-kotl-mode-tests--func :func #'kotl-mode:split-cell)
-    (make-kotl-mode-tests--func :func #'kotl-mode:tab-command :args '(1))
+    (make-kotl-mode-tests--func :func #'kotl-mode:tab-command :args '(cycle))
     (make-kotl-mode-tests--func :func #'kotl-mode:top-cells)
     (make-kotl-mode-tests--func :func #'kotl-mode:transpose-cells :args '(1))
     (make-kotl-mode-tests--func :func #'kotl-mode:transpose-chars :args '(-1))
     (make-kotl-mode-tests--func :func #'kotl-mode:transpose-lines :args '(1))
     (make-kotl-mode-tests--func :func #'kotl-mode:transpose-words :args '(1))
-    (make-kotl-mode-tests--func :func #'kotl-mode:untab-command :args '(1))
+    (make-kotl-mode-tests--func :func #'kotl-mode:untab-command :args '(cycle))
     (make-kotl-mode-tests--func :func #'kotl-mode:up-level :args '(1))
     (make-kotl-mode-tests--func :func #'kotl-mode:yank)
     (make-kotl-mode-tests--func :func #'kotl-mode:yank-pop :ignore t)
@@ -1140,6 +1140,8 @@ marked with :ignore t")
         (condition-case err
             (progn
               (find-file kotl-file)
+              (unless (kfile:narrow-to-kcells)
+                (widen))
               ;; Move to middle of last line in cell to be a good
               ;; point for many commands to be able to succeed.
               (kotl-mode:beginning-of-line)

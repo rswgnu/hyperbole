@@ -3,7 +3,7 @@
 ;; Author:       Mats Lidell <matsl@gnu.org>
 ;;
 ;; Orig-Date:    30-Jan-21 at 12:00:00
-;; Last-Mod:     18-Oct-26 at 10:11:41 by Bob Weiner
+;; Last-Mod:     15-Dec-26 at 22:34:19 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -534,7 +534,7 @@ Ensure modifying the button but keeping the label does not create a double label
       (delete-directory other-dir))))
 
 (ert-deftest hui--kill-ring-save--defun ()
-  "Verify `hui:kill-ring-save' grabbs defun.
+  "Verify `hui:kill-ring-save' grabs defun.
 Verify same region is grabbed both when calling twice and at both ends
 of the defun."
   (skip-unless (not noninteractive))

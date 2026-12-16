@@ -3,11 +3,11 @@
 ;; Author:       Bob Weiner
 ;;
 ;; Orig-Date:    10/31/93
-;; Last-Mod:     28-Nov-26 at 01:35:41 by Bob Weiner
+;; Last-Mod:     15-Dec-26 at 15:58:50 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
-;; Copyright (C) 1993-2024  Free Software Foundation, Inc.
+;; Copyright (C) 1993-2026  Free Software Foundation, Inc.
 ;; See the "../HY-COPY" file for license information.
 ;;
 ;; This file is part of GNU Hyperbole.
@@ -25,6 +25,7 @@
 ;;; Public declarations
 ;;; ************************************************************************
 
+(declare-function hyrolo-kotl-mode "hyrolo")
 (declare-function kimport:file "kimport")
 (declare-function kimport:copy-and-set-buffer "kimport")
 (declare-function kotl-mode "kotl-mode")
@@ -537,7 +538,8 @@ Assume all cell contents are already in kview and that no cells are hidden."
 (defun kfile:narrow-to-kcells ()
   "Narrow kotl file to kcell section only."
   (interactive)
-  (when (kview:is-p kotl-kview)
+  (when (and (kview:is-p kotl-kview)
+             (not (eq major-mode 'hyrolo-kotl-mode)))
     (let ((start-text) (end-text))
       (save-excursion
 	(widen)

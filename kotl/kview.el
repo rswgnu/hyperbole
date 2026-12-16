@@ -3,11 +3,11 @@
 ;; Author:       Bob Weiner
 ;;
 ;; Orig-Date:    6/30/93
-;; Last-Mod:     21-Oct-26 at 22:32:18 by Bob Weiner
+;; Last-Mod:     15-Dec-26 at 19:08:32 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
-;; Copyright (C) 1993-2025  Free Software Foundation, Inc.
+;; Copyright (C) 1993-2026  Free Software Foundation, Inc.
 ;; See the "../HY-COPY" file for license information.
 ;;
 ;; This file is part of GNU Hyperbole.
@@ -425,8 +425,10 @@ Use 0 for POS to retrieve top cell's attributes."
 Optional LBL-SEP-LEN is the view-specific length of the separator between a
 cell's label and the start of its contents."
   (+ (save-excursion
-       (kcell-view:to-label-end pos)
-       (current-column))
+       (save-restriction
+	 (kfile:narrow-to-kcells)
+	 (kcell-view:to-label-end pos)
+	 (current-column)))
      (or lbl-sep-len (kview:label-separator-length kotl-kview)
 	 (length kview:default-label-separator))))
 
@@ -538,6 +540,7 @@ Cell is at optional POS or point."
   "Move point from optional POS to end of current cell's label and return point.
 Point is set at end of cell's label but before the label separator.
 If between kcells, move to the previous one.  The current cell may be hidden."
+  (kfile:narrow-to-kcells)
   (when pos (goto-char pos))
   (when (eq (current-buffer) (get-buffer hyrolo-display-buffer))
     ;; May need to move past header to a valid position in HyRolo
@@ -688,9 +691,11 @@ level."
     new-cell))
 
 (defun kview:beginning-of-actual-line ()
-  "Go to the beginning of the current line whether collapsed or not."
+  "Go to the beginning of the current line whether collapsed or not.
+Return resulting point."
   (when (re-search-backward "[\n\r]" nil 'move)
-    (forward-char 1)))
+    (forward-char 1))
+  (point))
 
 (defun kview:buffer (kview)
   "Return KVIEW's buffer or nil if argument is not a kview."

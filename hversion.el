@@ -4,7 +4,7 @@
 ;; Maintainer:   Bob Weiner, Mats Lidell
 ;;
 ;; Orig-Date:     1-Jan-94
-;; Last-Mod:     11-Dec-26 at 17:44:16 by Bob Weiner
+;; Last-Mod:     15-Dec-26 at 23:48:34 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -21,16 +21,17 @@
 ;;; ************************************************************************
 
 (require 'hload-path)
+(require 'package)
 
 ;;; ************************************************************************
 ;;; Public declarations
 ;;; ************************************************************************
 
+(declare-function br-in-browser "hpath")
 (declare-function br-to-view-window "ext:br")
+(declare-function hpath:display-buffer "hpath")
 (declare-function hpath:substitute-value "hpath")
 (declare-function id-info-item "hversion")
-(declare-function br-in-browser "hpath")
-(declare-function hpath:display-buffer "hpath")
 
 (defun hyperb:release-version (package)
   "Return the PACKAGE release version string from an installed package archive.

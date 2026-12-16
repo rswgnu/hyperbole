@@ -3,7 +3,7 @@
 ;; Author:       Bob Weiner
 ;;
 ;; Orig-Date:    04-Feb-89
-;; Last-Mod:     28-Nov-26 at 12:14:32 by Bob Weiner
+;; Last-Mod:     14-Dec-26 at 22:18:16 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -1062,7 +1062,13 @@ If assist key is pressed:
 ;;; smart-ert-results functions
 ;;; ************************************************************************
 
-(defalias 'smart-ert-results 'ert-results-filter)
+(defun smart-ert-results (status-symbol)
+  "Filter ert results entries to those matching optional STATUS-SYMBOL.
+See the documentation for `ert-results-filter' for full details."
+  (interactive (list (ert-results-filter-status-p)))
+  (if (fboundp 'ert-results-filter)
+      (ert-results-filter status-symbol)
+    (user-error "(smart-ert-results): You must install the `ert-results' package")))
 
 (defun smart-ert-results-assist (_status-symbol)
   "Display help documentation for the `ert-results-mode' test at point, if any.

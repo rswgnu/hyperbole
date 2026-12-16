@@ -1,3 +1,57 @@
+2026-12-15  Bob Weiner  <rsw@gnu.org>
+
+* hversion.el (require 'package): Add for symbols required by
+    'hyperb:release-version'.
+  hui.el (hkey-set-key, hui:original-completion-kill-region): Add missing
+    `declare-function's.
+
+* kotl/kotl-mode.el (kotl-mode:tab-command, kotl-mode:untab-command): If
+    arg = 'cycle, do the same as if 'kotl-mode:tab-flag' were 'cycle; use
+    for testing or programmatic control.
+  test/kotl-mode-tests.el (kotl-mode--sanity-check-function): Each time
+    the file is found for a test, ensure it is narrowed properly.
+                          (kotl-mode-tests--sanity-check-function-list):
+    Give 'cycle argument to kotl-mode:tab-command and kotl-mode:untab-command
+    to force this setting as it is the intended behavior.
+  kotl/kview.el (kview:beginning-of-actual-line): Make this return point
+    moved to.
+                (kcell-view:to-label-end): Add call to 'kfile:narrow-to-kcells'
+    for when in 'kotl-mode' to ensure not narrowed past cell attributes to
+    just its contents.
+  kotl/kotl-mode.el (kotl-mode:zap-to-char): Expand narrowed region to bol, not
+    the beginning of the cells contents, so that cell properties can be read.
+
+* hyperbole.el (hkey-initialize): Remove `hyperbole-mode-map' overrides
+    of {C-w} and {M-w}; replace with global keymap overrides when Hyperbole
+    is enabled so that major modes like `pdf-view-mode' can override these
+    keys as needed.
+  hui.el (hui:disable-kill-overrides, hui:enable-kill-overrides): Add
+    and use when 'hyperbole-mode' is enabled and disabled to enable
+    smart thing killing and copying.
+         (hyperbole--disable-mode, hyperbole--enable-mode): Call above
+    two functions, respectively.
+         (hui:kill-region-internal): Change `kill-region' call
+    to `hui:original-kill-region' due to new global kill region
+    function settings.
+
+* test/kotl-mode-tests.el (kotl-mode-tests--sanity-check-key-bound-commands):
+    Fix new failure of this test due to new kill bindings above
+    and that two functions below here were narrowing to just the cell contents
+    when the cell properties that were outside the contents were needed by
+    'kotl-mode:kill-region' and 'kotl-mode:kill-or-copy-region'.
+  kotl/kview.el (kcell-view:cell, kcell-view:indent): Add a call to
+    'kfile:narrow-to-kcells' to expose current cell's property list
+    outside the bounds of the cells contents, which prior callers may
+    have narrowed to.
+
+2026-12-14  Bob Weiner  <rsw@gnu.org>
+
+* hui-mouse.el (smart-ert-results): Change this from a defalias
+    to a function to include a doc string, so eldoc does not
+    raise an error when the 'ert-results' package is not installed.
+    Also, produce a clear error if this function is ever called
+    without the package installed.
+
 2026-12-13  Bob Weiner  <rsw@gnu.org>
 
 * test/hypb-tests.el (hypb--package-el-install): Test ix from

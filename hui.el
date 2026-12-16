@@ -3,7 +3,7 @@
 ;; Author:       Bob Weiner
 ;;
 ;; Orig-Date:    19-Sep-91 at 21:42:03
-;; Last-Mod:     17-Nov-26 at 13:22:27 by Bob Weiner
+;; Last-Mod:     15-Dec-26 at 22:37:13 by Bob Weiner
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -44,10 +44,14 @@
 (declare-function bookmark-bmenu-bookmark "bookmark")
 (declare-function eww-current-url "eww")
 (declare-function eww-links-at-point "eww")
+(declare-function hkey-set-key "hyperbole")
 (declare-function hsys-denote-file-at-p "hsys-denote")
 (declare-function hsys-denote-link-at-p "hsys-denote")
 (declare-function hui-register-struct-at-point "hui-register")
 (declare-function hui:menu-choose "hui-mini")
+(declare-function hui:original-completion-kill-region nil)
+(declare-function hui:original-kill-region nil)
+(declare-function hui:original-kill-ring-save nil)
 (declare-function hywiki-get-buffer-page-name "hywiki")
 (declare-function hywiki-in-page-p "hywiki")
 (declare-function hsys-org-format-heading "hywiki")
@@ -1679,6 +1683,16 @@ Trigger an error if DEFAULT-ACTYPE is invalid."
       (pop-to-buffer but-buf)
       (hypb:error err))))
 
+(defun hui:disable-kill-overrides ()
+  "When `hyperbole-mode' is disabled, put the overridden kill functions back."
+  (when (eq (symbol-function 'kill-region) #'hui:kill-region)
+    (fset 'kill-region (symbol-function #'hui:original-kill-region)))
+  (when (eq (symbol-function 'completion-kill-region) #'hui:kill-region)
+    (fset 'completion-kill-region
+          (symbol-function #'hui:original-completion-kill-region)))
+  (when (eq (symbol-function 'kill-ring-save) #'hui:kill-ring-save)
+    (fset 'kill-ring-save (symbol-function #'hui:original-kill-ring-save))))
+
 (defun hui:ebut-delete-op (interactive but-key key-src)
   "INTERACTIVEly or not, delete explicit button given by BUT-KEY in KEY-SRC.
 KEY-SRC may be a buffer or a pathname; when nil, the current
@@ -1787,6 +1801,34 @@ With a prefix argument, also delete the button text between the delimiters."
 	    ;; If modified a buffer other than the current one, save it.
 	    (when cur-flag
 	      (save-buffer))))))))
+
+(defun hui:enable-kill-overrides ()
+  "When `hyperbole-mode' is enabled, replace kill/copy region commands.
+
+This must be done globally, rather than in Hyperbole's global minor
+mode, so that major modes can replace these commands with their own
+without Hyperbole overriding them."
+  ;; Older versions of Hyperbole would Override {C-w} and {M-w}
+  ;; in `hyperbole-mode-map' but now do it globally when `hyperbole-mode'
+  ;; is enabled and disabled, so that major modes can also override
+  ;; these bindings.  Below, ensure there are no left over minor-mode
+  ;; bindings of these commands.
+  (hkey-set-key [remap completion-kill-region] nil)
+  (hkey-set-key [remap kill-region]            nil)
+  (hkey-set-key [remap kill-ring-save]         nil)
+
+  ;; First save original versions of these functions
+  ;; Then replace the `symbol-function' with the Hyperbole versions
+  (unless (eq (symbol-function 'kill-region) #'hui:kill-region)
+    (fset 'hui:original-kill-region (symbol-function 'kill-region))
+    (fset 'kill-region #'hui:kill-region))
+  (unless (eq (symbol-function 'completion-kill-region) #'hui:kill-region)
+    (fset 'hui:original-completion-kill-region
+          (symbol-function 'completion-kill-region))
+    (fset 'completion-kill-region #'hui:kill-region))
+  (unless (eq (symbol-function 'kill-ring-save) #'hui:kill-ring-save)
+    (fset 'hui:original-kill-ring-save (symbol-function 'kill-ring-save))
+    (fset 'kill-ring-save #'hui:kill-ring-save)))
 
 (defun hui:file-find (file-name)
   "If FILE-NAME is readable, find it, else signal an error."
@@ -2073,7 +2115,7 @@ which determines the region, ignoring BEG and END."
 	 (delete-region (point) cmpl-last-insert-location)
 	 (insert cmpl-original-string)
 	 (setq completion-to-accept nil))
-	(t (kill-region beg end region))))
+	(t (hui:original-kill-region beg end region))))
 
 (defun hui:link-possible-types (src-dir src-buffer)
   "Return possible link action types list during editing of a Hyperbole button.
