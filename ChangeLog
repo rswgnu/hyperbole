@@ -1,3 +1,7 @@
+2026-12-17  Mats Lidell  <matsl@gnu.org>
+
+* .dir-locals.el: Use fill column 72.
+
 2026-12-15  Bob Weiner  <rsw@gnu.org>
 
 * hversion.el (require 'package): Add for symbols required by
