@@ -3,7 +3,7 @@
 ;; Author:       Mats Lidell <matsl@gnu.org>
 ;;
 ;; Orig-Date:    30-Jan-21 at 12:00:00
-;; Last-Mod:     19-Nov-26 at 14:30:24 by Bob Weiner
+;; Last-Mod:     20-Dec-26 at 15:37:10 by Mats Lidell
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -20,6 +20,7 @@
 
 (require 'ert)
 (require 'ert-x)
+(require 'el-mock)
 (require 'hib-kbd)
 (require 'hmouse-drv)
 (require 'hhist)
@@ -31,7 +32,6 @@
 (require 'eww)
 (require 'compile)
 (require 'cl-lib)
-(require 'hy-test-dependencies) ;; can install el-mock
 (require 'hy-test-helpers "test/hy-test-helpers")
 
 (declare-function hy-test-helpers:consume-input-events "hy-test-helpers")

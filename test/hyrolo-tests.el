@@ -3,7 +3,7 @@
 ;; Author:       Mats Lidell <matsl@gnu.org>
 ;;
 ;; Orig-Date:    19-Jun-21 at 22:42:00
-;; Last-Mod:     14-Nov-26 at 00:59:09 by Mats Lidell
+;; Last-Mod:     20-Dec-26 at 13:24:19 by Mats Lidell
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -20,10 +20,10 @@
 
 (require 'ert)
 (require 'ert-x)
+(require 'el-mock)
 (require 'seq)
 (require 'hyrolo)
 (require 'hyrolo-demo)
-(require 'hy-test-dependencies) ;; can install el-mock
 (require 'hy-test-helpers "test/hy-test-helpers")
 (require 'rx)
 (require 'hib-kbd)
