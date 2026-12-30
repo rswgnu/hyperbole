@@ -76,7 +76,8 @@
 ;; Smart scrolling
 (ert-deftest demo-smart-scrolling-proportional-test ()
   (unwind-protect
-      (let ((enable-local-variables nil))
+      (let ((enable-local-variables nil)
+            (hsys-org-enable-smart-keys t))
         (hypb:display-file-with-logo "DEMO")
         (goto-char (point-min))
         (re-search-forward "Table of Contents")
@@ -90,7 +91,8 @@
 
 (ert-deftest demo-smart-scrolling-non-proportional-test ()
   (unwind-protect
-      (let ((enable-local-variables nil))
+      (let ((enable-local-variables nil)
+            (hsys-org-enable-smart-keys t))
         (hypb:display-file-with-logo "DEMO")
         (goto-char (point-min))
         (re-search-forward "Table of Contents")
