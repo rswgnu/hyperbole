@@ -3,7 +3,7 @@
 ;; Author:       Mats Lidell <matsl@gnu.org>
 ;;
 ;; Orig-Date:    20-Feb-21 at 23:16:00
-;; Last-Mod:     28-Aug-26 at 20:10:04 by Mats Lidell
+;; Last-Mod:     20-Dec-26 at 16:00:32 by Mats Lidell
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -20,35 +20,6 @@
 
 (require 'package)
 
-;; Advice with retry for package-install
-(defun hypb:package-install-advice-for-retry (pkg-install &rest args)
-  "Add a retry layer on top of package-install."
-  (let ((retries 3)
-        (attempt 0)
-        (delay 1)
-        done
-        result)
-    (while (not done)
-      (setq attempt (1+ attempt))
-      (condition-case err
-          (progn
-            (setq result (apply pkg-install args))
-            (setq done t))
-      	(wrong-type-argument
-         ;; Reraise if error is not stringp nil
-         (unless (equal (cdr err) '(stringp nil))
-           (signal (car err) (cdr err)))
-         (if (>= attempt retries)
-             (signal (car err) (cdr err))
-           (message "(hypb:package-install-advice-for-retry) package-install of '%s' failed (attempt %d/%d): %s"
-                    (car args) attempt retries (error-message-string err))
-           (sleep-for delay)))))
-    result))
-
-;; Apply advice for Emacs 31.1 or later.  Needed in github workflow.
-(unless (version< emacs-version "31.1")
-  (advice-add 'package-install :around #'hypb:package-install-advice-for-retry))
-
 (declare-function markdown-ts-mode "ext:markdown-ts-mode")
 
 ;; Force markdown-mode to be selected first to avoid markdown-ts-mode
@@ -56,12 +27,6 @@
 ;; conflicts with our current CI setup.
 (when (fboundp #'markdown-ts-mode)
   (add-to-list 'auto-mode-alist '("\\.md\\'" . markdown-mode)))
-
-(setq package-pinned-packages
-      '((markdown-mode . "nongnu")))
-
-(add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/"))
-(package-initialize)
 
 (require 'hload-path)
 (require 'hyperbole)
@@ -78,19 +43,32 @@
     (package-install pkg-symbol))
   (require pkg-symbol))
 
-(mapc (lambda (sym) (hy-test-ensure-package-installed sym))
-      '(el-mock))
+;; Install packages required for the ert tests.
+(let ((package-pinned-packages '((markdown-mode . "nongnu")))
+      (package-archives package-archives)
+      (package-archive-contents nil))
+  (add-to-list 'package-archives '("melpa-snapshots" . "https://snapshots.melpa.org/packages/") t)
+  (package-initialize)
+  (mapc (lambda (sym) (hy-test-ensure-package-installed sym))
+        '(el-mock markdown-mode)))
 
-;; Needed when `hypb:display-file-with-logo' uses `org-mode'
-(setq hsys-org-enable-smart-keys t)
+(defvar hy-test-allow-package-install nil
+  "Non-nil allows call to `package-install' during testing.
+Use only with tests that verifies `package-install' fails.")
+
+(defun hy-test-inhibit-package-install (&rest _)
+  "Prevent package installation during testing.
+Ensure package installation does not occur due to a side effect of a
+test case."
+  (unless hy-test-allow-package-install
+    (error "Unexpected package installation during testing")))
+
+(advice-add 'package-install :before
+            #'hy-test-inhibit-package-install)
 
 ;; Log and fix any mixed version Org installation.
 ;; Ignore publishing-related errors that don't affect the tests.
 (ignore-errors (hsys-org-log-and-fix-version))
-
-;; Allow dynamic loading with no questions asked of dependencies
-;; i.e. markdown-mode
-(setq hypb:ask-to-install-package-flag nil)
 
 (provide 'hy-test-dependencies)
 ;;; hy-test-dependencies.el ends here

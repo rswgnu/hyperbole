@@ -3,7 +3,7 @@
 ;; Author:       Mats Lidell <matsl@gnu.org>
 ;;
 ;; Orig-Date:     5-Apr-21 at 18:53:10
-;; Last-Mod:     13-Dec-26 at 12:45:06 by Bob Weiner
+;; Last-Mod:     20-Dec-26 at 14:04:36 by Mats Lidell
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -115,7 +115,8 @@ See Emacs bug#74042 related to usage of texi2any."
       (stub y-or-n-p => nil)
       (should-not (hypb:package-el-install 'hypb-dummy-package-name))))
   (let ((noninteractive nil)
-        (hypb:ask-to-install-package-flag nil))
+        (hypb:ask-to-install-package-flag nil)
+        (hy-test-allow-package-install t))
     (with-mock
       (mock (hypb:package-compatible 'hypb-dummy-package-name) => t)
       (let ((err (should-error (hypb:package-el-install 'hypb-dummy-package-name) :type 'error)))

@@ -3,7 +3,7 @@
 ;; Author:       Mats Lidell
 ;;
 ;; Orig-Date:     1-Jan-24 at 23:11:54
-;; Last-Mod:     21-Mar-24 at 10:52:53 by Bob Weiner
+;; Last-Mod:     20-Dec-26 at 13:24:00 by Mats Lidell
 ;;
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;
@@ -18,7 +18,7 @@
 ;;; Code:
 
 (require 'ert)
-(require 'hy-test-dependencies) ;; can install el-mock
+(require 'el-mock)
 (require 'hypb-ert)
 
 (ert-deftest hypb-ert-tests--def-at-p ()
