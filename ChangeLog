@@ -1,3 +1,12 @@
+2026-12-30  Mats Lidell  <matsl@gnu.org>
+
+* .gitattributes: Enable tab-in-indent for *.el.
+
+* .githooks/pre-commit: Check for whitespace changes.
+
+* Makefile (enable-git-hooks): Convenience targets for enabling the git
+    hooks.
+
 2026-12-17  Mats Lidell  <matsl@gnu.org>
 
 * .dir-locals.el: Use fill column 72.

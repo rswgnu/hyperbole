@@ -3,7 +3,7 @@
 # Author:       Bob Weiner
 #
 # Orig-Date:    15-Jun-94 at 03:42:38
-# Last-Mod:      9-Dec-26 at 10:55:25 by Bob Weiner
+# Last-Mod:     20-Dec-26 at 16:33:58 by Mats Lidell
 #
 # Copyright (C) 1994-2026  Free Software Foundation, Inc.
 # See the file HY-COPY for license information.
@@ -140,6 +140,9 @@
 #                   make install-<source>
 #               Where source can be 'elpa', 'elpa-devel', 'tarball' (tarball from elpa-devel),
 #               'straight' (git master from savannah) or 'all'.
+
+#		To enable git hooks:
+#		    make enable-git-hooks
 
 # Code:
 ##########################################################################
@@ -888,3 +891,7 @@ check-copyright:
 	  echo "$$missing"; \
 	  exit 1; \
 	fi
+
+.PHONY: enable-git-hooks
+enable-git-hooks:
+	git config --local core.hooksPath .githooks

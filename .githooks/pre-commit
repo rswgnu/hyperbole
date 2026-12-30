@@ -1,0 +1,6 @@
+#!/bin/sh
+
+# Override GIT_LITERAL_PATHSPEC so wildcard matching below works from
+# magit and other git clients too.
+
+exec git --no-literal-pathspecs diff --cached --check -- '*.el'
