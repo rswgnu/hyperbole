@@ -1,3 +1,17 @@
+2026-12-31  Mats Lidell  <matsl@gnu.org>
+
+* Makefile (README.md): Break out target.
+(README.md.html): Break out target. Use pandoc for all HTML
+conversions. Add a TOC to HTML page.
+(doc): Add README.md.html as dependency.
+
+* MANIFEST: Add pandoc scripts - man/insert-links.lua,
+man/insert-toc.lua and man/insert-use-pkg.lua.
+
+* man/insert-links.lua:
+* man/insert-toc.lua:
+* man/insert-use-pkg.lua: Add lua scripts for HTML generation.
+
 2026-12-17  Mats Lidell  <matsl@gnu.org>
 
 * .dir-locals.el: Use fill column 72.

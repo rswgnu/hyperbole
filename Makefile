@@ -3,7 +3,7 @@
 # Author:       Bob Weiner
 #
 # Orig-Date:    15-Jun-94 at 03:42:38
-# Last-Mod:      9-Dec-26 at 10:55:25 by Bob Weiner
+# Last-Mod:     31-Dec-26 at 00:10:46 by Mats Lidell
 #
 # Copyright (C) 1994-2026  Free Software Foundation, Inc.
 # See the file HY-COPY for license information.
@@ -466,7 +466,7 @@ version:
 
 # Build the README.md, README.md.html and Info, HTML and Postscript versions of the user manual
 .PHONY: doc
-doc: version README.md manual
+doc: version README.md README.md.html manual
 
 # Convenience targets for regenerating the docs
 DOC_SUFFIXES = log aux cp cpz fn fns ky toc vr vrs info pdf html
@@ -503,21 +503,24 @@ $(man_dir)/hyperbole.html: $(TEXINFO_SRC) $(man_dir)/hyperbole.css $(man_dir)/te
 #
 # `pandoc' is available from:
 #    https://github.com/jgm/pandoc
-README.md README.md.html: README.in.md man/use-package Makefile
-	# Generate README.md
+
+# Generate README.md
+README.md: README.in.md man/use-package
 	cp -p README.in.md README.md && md_toc -p -m [TOC] github README.md \
 	  && sed -i -e "s+^\[TOC\]++g" \
                     -e "s+[ \t]*\[man/use-package\](man/use-package)+cat man/use-package+e" README.md
-	# Generate README.md.html
-	cp -p README.in.md README.in.html
-	sed -i -e "s+^\[TOC\]++g" \
-               -e "s+[ \t]*\[man/use-package\](man/use-package)+cat man/use-package+e" README.in.html
+
+# Generate README.md.html
+README.md.html:	README.in.md man/use-package man/insert-use-pkg.lua	\
+    man/insert-links.lua man/insert-toc.lua
 	pandoc --standalone --embed-resources \
-	  -V pagetitle="README.md" \
 	  --from=gfm-tex_math_dollars --to=html+gfm_auto_identifiers \
+	  -V pagetitle="README.md" \
 	  --css=man/copy-btn.css --include-after-body=man/copy-btn.html \
-	  -o README.md.html README.in.html
-	rm README.in.html
+	  --lua-filter=man/insert-links.lua \
+	  --lua-filter=man/insert-use-pkg.lua \
+	  --lua-filter=man/insert-toc.lua \
+	  -o README.md.html README.in.md
 
 # website maintenance: "https://www.gnu.org/software/hyperbole/"
 define confirm

@@ -27,6 +27,9 @@ man/Lucide-LICENSE   - Licens for Lucide icons
 man/copy-btn.css     - CSS for the copy button
 man/copy-btn.html    - HTML for including the button in the
 man/copy-btn.js      - JavaScript for the copy button
+man/insert-links.lua - pandoc script: insert web links
+man/insert-toc.lua   - pandoc script: insert toc
+man/insert-use-pkg.lua - pandoc script: insert use-package
 HY-TALK/HY-TALK.org  - EmacsNYC 2020 Talk: Make Your Text Come Alive slides
 HY-TALK/HYPERAMP.org - EmacsConf 2023 Talk: Top 10 Ways Hyperbole Amps Up Emacs slides
 HY-TALK/HYPERBOLEQA.kotl - EmacsConf 2025 Talk: Questions and answers to help you fly with Hyperbole
